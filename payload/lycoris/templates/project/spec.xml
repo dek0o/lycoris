@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Architecture spec. Protocol: lycoris/protocols/architecture.md.
+     Machine-readable reasoning about the architecture and its check, not a retelling of code. No code here.
+     Each section under 1,000 tokens. The projection set is a reconstruction: the method author published no template.
+     After code exists, agents work from the registry and the code, not from this file.
+
+Example of an inter-module contract:
+
+  <MC-RETRIEVER-GENERATOR FROM="M-RETRIEVER" TO="M-GENERATOR">
+    <Promise>at most top_k chunks, unique, by relevance desc</Promise>
+    <Expects>query is a non-empty string</Expects>
+    <OnFailure>empty list + log line with the reason; no exception</OnFailure>
+    <Reqs>REQ-012, REQ-015</Reqs>
+  </MC-RETRIEVER-GENERATOR>
+-->
+<ArchitectureSpec UPDATED="">
+  <Frame>
+    <!-- Frame and stack decisions with DEC-NNN links -->
+  </Frame>
+
+  <ModuleContracts>
+    <!-- Contracts BETWEEN modules: who promises what to whom -->
+  </ModuleContracts>
+
+  <Projections>
+    <!-- In each projection walk the graph again with one question. Record contradictions here. -->
+    <PROJ-DATA><!-- where data comes from, where it changes shape, where it is stored, who owns it --></PROJ-DATA>
+    <PROJ-CONTROL><!-- who calls whom, where State lives, where branching is decided --></PROJ-CONTROL>
+    <PROJ-FAILURE><!-- what breaks first, how logs show it, how the system recovers --></PROJ-FAILURE>
+    <PROJ-SECURITY><!-- external input, secrets, rights, personal data --></PROJ-SECURITY>
+    <PROJ-GROWTH><!-- what must be rewritten at 10x growth --></PROJ-GROWTH>
+    <PROJ-DEPLOY><!-- where it runs, what it needs to start, how it is updated --></PROJ-DEPLOY>
+  </Projections>
+
+  <PrototypeFindings>
+    <!-- What prototypes confirmed or refuted, with DEC-NNN / REQ-NNN links -->
+  </PrototypeFindings>
+
+  <EnsembleSummary>
+    <!-- Ensemble summary: consensus, divergences, what was accepted (DEC-NNN links) -->
+  </EnsembleSummary>
+</ArchitectureSpec>

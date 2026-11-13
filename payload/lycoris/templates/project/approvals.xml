@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Checkpoint approvals. Protocol: lycoris/protocols/approve.md.
+     STATUS: pending | proposed | approved | rejected | reopened | skipped
+     The agent sets approved ONLY after the operator's explicit "lycoris approve <ID>" in the current chat
+     (in a team: after a human merged the pull request).
+     Order: G0 first; G1, G2, G3 in any order (discovery loop); G4 needs all three; then G5-PHASE-N; then G6.
+     Record: <G2-ARCHITECTURE STATUS="approved" BY="name" DATE="YYYY-MM-DD" REF="commit or PR" NOTE="" />
+     Phase acceptance lines <G5-PHASE-N ... /> are added as phases appear. -->
+<Approvals>
+  <G0-INTAKE STATUS="pending" />
+  <G1-REQUIREMENTS STATUS="pending" />
+  <G2-ARCHITECTURE STATUS="pending" />
+  <G3-PROTOTYPE STATUS="pending" />
+  <G4-PLAN STATUS="pending" />
+  <G6-RELEASE STATUS="pending" />
+</Approvals>

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Установка и обновление фреймворка GRACE в проекте.
+# Установка и обновление фреймворка LYCORIS в проекте.
 #   ./install.sh <папка-проекта>            — первая установка
 #   ./install.sh --update <папка-проекта>   — обновление ядра (то же делает ./update.sh)
 #   ./install.sh --update --force <папка>   — обновить, даже если файлы ядра правили в проекте
-#                                             (изменённые файлы сохраняются в grace/.backup/)
-# Ядро (перезаписывается): блок GRACE в AGENTS.md, grace/rules, grace/protocols, grace/templates, grace/guides.
-# Не трогается никогда: grace/project/*, research/*, остальное содержимое AGENTS.md и CLAUDE.md, код проекта.
+#                                             (изменённые файлы сохраняются в lycoris/.backup/)
+# Ядро (перезаписывается): блок LYCORIS в AGENTS.md, lycoris/rules, lycoris/protocols, lycoris/templates, lycoris/guides.
+# Не трогается никогда: lycoris/project/*, research/*, остальное содержимое AGENTS.md и CLAUDE.md, код проекта.
 set -euo pipefail
 
 MODE="install"
@@ -35,7 +35,7 @@ PAYLOAD="$SRC/payload"
 TARGET="$(cd "$TARGET" && pwd)"
 NEW_VERSION="$(tr -d '[:space:]' < "$SRC/VERSION")"
 MANAGED_DIRS="rules protocols templates guides"
-MANIFEST="$TARGET/grace/.manifest"
+MANIFEST="$TARGET/lycoris/.manifest"
 TODAY="$(date +%Y-%m-%d)"
 
 if [ "$TARGET" = "$SRC" ] || [ "$TARGET" = "$PAYLOAD" ]; then
@@ -52,17 +52,17 @@ hash_file() {
 }
 
 OLD_VERSION=""
-if [ -f "$TARGET/grace/VERSION" ]; then
-  OLD_VERSION="$(tr -d '[:space:]' < "$TARGET/grace/VERSION")"
+if [ -f "$TARGET/lycoris/VERSION" ]; then
+  OLD_VERSION="$(tr -d '[:space:]' < "$TARGET/lycoris/VERSION")"
 fi
 
 if [ "$MODE" = "install" ] && [ -n "$OLD_VERSION" ]; then
-  echo "GRACE $OLD_VERSION уже установлен в $TARGET." >&2
+  echo "LYCORIS $OLD_VERSION уже установлен в $TARGET." >&2
   echo "Для обновления: ./update.sh \"$TARGET\"" >&2
   exit 1
 fi
 if [ "$MODE" = "update" ] && [ -z "$OLD_VERSION" ]; then
-  echo "GRACE в $TARGET не установлен. Для установки: ./install.sh \"$TARGET\"" >&2
+  echo "LYCORIS в $TARGET не установлен. Для установки: ./install.sh \"$TARGET\"" >&2
   exit 1
 fi
 
@@ -71,7 +71,7 @@ if [ "$MODE" = "update" ] && [ -f "$MANIFEST" ]; then
   MODIFIED=""
   while IFS='  ' read -r saved_hash rel; do
     [ -z "$rel" ] && continue
-    file="$TARGET/grace/$rel"
+    file="$TARGET/lycoris/$rel"
     if [ -f "$file" ] && [ "$(hash_file "$file")" != "$saved_hash" ]; then
       MODIFIED="$MODIFIED$rel"$'\n'
     fi
@@ -79,33 +79,33 @@ if [ "$MODE" = "update" ] && [ -f "$MANIFEST" ]; then
   if [ -n "$MODIFIED" ]; then
     if [ "$FORCE" -eq 0 ]; then
       echo "Обновление остановлено: файлы ядра изменены в проекте:" >&2
-      printf '%s' "$MODIFIED" | sed 's/^/  grace\//' >&2
-      echo "Перенесите нужные правки в репозиторий фреймворка (или в grace/project/rules-local.md)" >&2
+      printf '%s' "$MODIFIED" | sed 's/^/  lycoris\//' >&2
+      echo "Перенесите нужные правки в репозиторий фреймворка (или в lycoris/project/rules-local.md)" >&2
       echo "и повторите. Чтобы обновить с сохранением копий: ./update.sh --force \"$TARGET\"" >&2
       exit 1
     fi
-    BACKUP="$TARGET/grace/.backup/$(date +%Y%m%d-%H%M%S)"
+    BACKUP="$TARGET/lycoris/.backup/$(date +%Y%m%d-%H%M%S)"
     printf '%s' "$MODIFIED" | while IFS= read -r rel; do
       [ -z "$rel" ] && continue
       mkdir -p "$BACKUP/$(dirname "$rel")"
-      cp "$TARGET/grace/$rel" "$BACKUP/$rel"
+      cp "$TARGET/lycoris/$rel" "$BACKUP/$rel"
     done
     echo "Изменённые файлы ядра сохранены в $BACKUP"
   fi
 fi
 
 # --- 2. Ядро: правила, протоколы, шаблоны, инструкции ---
-mkdir -p "$TARGET/grace"
+mkdir -p "$TARGET/lycoris"
 for dir in $MANAGED_DIRS; do
-  rm -rf "$TARGET/grace/$dir"
-  cp -R "$PAYLOAD/grace/$dir" "$TARGET/grace/$dir"
+  rm -rf "$TARGET/lycoris/$dir"
+  cp -R "$PAYLOAD/lycoris/$dir" "$TARGET/lycoris/$dir"
 done
-printf '%s\n' "$NEW_VERSION" > "$TARGET/grace/VERSION"
+printf '%s\n' "$NEW_VERSION" > "$TARGET/lycoris/VERSION"
 
 : > "$MANIFEST"
 for dir in $MANAGED_DIRS; do
-  find "$TARGET/grace/$dir" -type f | LC_ALL=C sort | while IFS= read -r file; do
-    rel="${file#"$TARGET/grace/"}"
+  find "$TARGET/lycoris/$dir" -type f | LC_ALL=C sort | while IFS= read -r file; do
+    rel="${file#"$TARGET/lycoris/"}"
     printf '%s  %s\n' "$(hash_file "$file")" "$rel" >> "$MANIFEST"
   done
 done
@@ -119,8 +119,8 @@ copy_if_missing() {
   fi
 }
 
-for file in "$PAYLOAD/grace/templates/project/"*; do
-  copy_if_missing "$file" "$TARGET/grace/project/$(basename "$file")"
+for file in "$PAYLOAD/lycoris/templates/project/"*; do
+  copy_if_missing "$file" "$TARGET/lycoris/project/$(basename "$file")"
 done
 
 mkdir -p "$TARGET/research/inbox" "$TARGET/research/cards" "$TARGET/research/boards"
@@ -129,30 +129,30 @@ for dir in inbox cards boards; do
     : > "$TARGET/research/$dir/.gitkeep"
   fi
 done
-copy_if_missing "$PAYLOAD/grace/templates/research/topics.md" "$TARGET/research/topics.md"
-copy_if_missing "$PAYLOAD/grace/templates/research/decisions.md" "$TARGET/research/decisions.md"
-copy_if_missing "$PAYLOAD/grace/templates/pull-request.md" "$TARGET/.github/pull_request_template.md"
+copy_if_missing "$PAYLOAD/lycoris/templates/research/topics.md" "$TARGET/research/topics.md"
+copy_if_missing "$PAYLOAD/lycoris/templates/research/decisions.md" "$TARGET/research/decisions.md"
+copy_if_missing "$PAYLOAD/lycoris/templates/pull-request.md" "$TARGET/.github/pull_request_template.md"
 
-# --- 4. AGENTS.md: блок GRACE вставляется или заменяется, остальное сохраняется ---
+# --- 4. AGENTS.md: блок LYCORIS вставляется или заменяется, остальное сохраняется ---
 AGENTS="$TARGET/AGENTS.md"
 BLOCK="$PAYLOAD/AGENTS.md"
 if [ ! -f "$AGENTS" ]; then
   cp "$BLOCK" "$AGENTS"
   echo "  создан AGENTS.md"
-elif grep -q '<!-- GRACE:BEGIN' "$AGENTS"; then
+elif grep -q '<!-- LYCORIS:BEGIN' "$AGENTS"; then
   TMP="$(mktemp)"
   awk -v blockfile="$BLOCK" '
-    /<!-- GRACE:BEGIN/ { while ((getline line < blockfile) > 0) print line; close(blockfile); skip = 1; next }
-    /<!-- GRACE:END -->/ { skip = 0; next }
+    /<!-- LYCORIS:BEGIN/ { while ((getline line < blockfile) > 0) print line; close(blockfile); skip = 1; next }
+    /<!-- LYCORIS:END -->/ { skip = 0; next }
     !skip { print }
   ' "$AGENTS" > "$TMP"
   mv "$TMP" "$AGENTS"
-  echo "  обновлён блок GRACE в AGENTS.md"
+  echo "  обновлён блок LYCORIS в AGENTS.md"
 else
   TMP="$(mktemp)"
   { cat "$BLOCK"; printf '\n'; cat "$AGENTS"; } > "$TMP"
   mv "$TMP" "$AGENTS"
-  echo "  блок GRACE добавлен в начало существующего AGENTS.md"
+  echo "  блок LYCORIS добавлен в начало существующего AGENTS.md"
 fi
 
 # --- 5. CLAUDE.md: Claude Code читает его, а не AGENTS.md ---
@@ -168,7 +168,7 @@ fi
 # --- 6. .gitignore ---
 GITIGNORE="$TARGET/.gitignore"
 touch "$GITIGNORE"
-for line in "grace/project/.packs/" "grace/project/.doxygen/" "grace/.backup/" "research/.obsidian/"; do
+for line in "lycoris/project/.packs/" "lycoris/project/.doxygen/" "lycoris/.backup/" "research/.obsidian/"; do
   if ! grep -qxF "$line" "$GITIGNORE"; then
     printf '%s\n' "$line" >> "$GITIGNORE"
   fi
@@ -177,17 +177,17 @@ done
 # --- 7. Итог ---
 if [ "$MODE" = "update" ]; then
   printf '%s — UPDATE — фреймворк %s → %s\n' "$TODAY" "$OLD_VERSION" "$NEW_VERSION" \
-    >> "$TARGET/grace/project/rules-changelog.md"
+    >> "$TARGET/lycoris/project/rules-changelog.md"
   echo
-  echo "GRACE обновлён: $OLD_VERSION → $NEW_VERSION ($TARGET)"
+  echo "LYCORIS обновлён: $OLD_VERSION → $NEW_VERSION ($TARGET)"
   echo "Что изменилось: $SRC/CHANGELOG.md"
-  echo "Закоммитьте: git add -A && git commit -m \"GRACE: обновление до $NEW_VERSION\""
+  echo "Закоммитьте: git add -A && git commit -m \"LYCORIS: обновление до $NEW_VERSION\""
 else
   echo
-  echo "GRACE $NEW_VERSION установлен в $TARGET"
+  echo "LYCORIS $NEW_VERSION установлен в $TARGET"
   echo "Дальше:"
-  echo "  1. Закоммитьте каркас: git add -A && git commit -m \"GRACE: установка $NEW_VERSION\""
-  echo "  2. Откройте проект в агентской среде и напишите: grace start"
-  echo "     (если код уже есть: grace legacy)"
-  echo "  3. Инструкции для человека: grace/guides/1-start.md"
+  echo "  1. Закоммитьте каркас: git add -A && git commit -m \"LYCORIS: установка $NEW_VERSION\""
+  echo "  2. Откройте проект в агентской среде и напишите: lycoris start"
+  echo "     (если код уже есть: lycoris legacy)"
+  echo "  3. Инструкции для человека: lycoris/guides/1-start.md"
 fi
