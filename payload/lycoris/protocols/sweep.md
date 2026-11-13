@@ -17,7 +17,7 @@ For each module read the contract, then the code. Check: `PURPOSE` and `SCOPE` d
 
 ### 2. Anchors and logs
 
-- Pairing and uniqueness of anchors (commands in `markup.md`).
+- Run `python3 lycoris/tools/check.py`: pairing, nesting and uniqueness of anchors.
 - Every block name used in log lines exists in code.
 - Blocks far above about 500 tokens are candidates for splitting.
 - Contract bloat: contracts on trivial functions, long prose where key concepts would do, non-English markup.

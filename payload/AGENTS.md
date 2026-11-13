@@ -95,6 +95,8 @@ For a one-off request without a command, first read the rule for the action type
 
 ## Sources of truth and navigation
 
-Marked-up code > `requirements.xml` > `graph.xml` > `plan.xml` > everything else. If text contradicts code, trust the code and propose `lycoris sweep`.
+Two different truths:
+- **What the system must do:** `requirements.xml`. Code that diverges from a requirement is a failure (`lycoris fix`) or a change request (`CR`), never a reason to rewrite the requirement.
+- **How the system is built:** the marked-up code. If a contract, the graph, the plan or any other description contradicts the code, trust the code and propose `lycoris sweep`.
 Navigate by hops: root graph → module → block. Search with `grep` on unique tags (`M-…`, `REQ-…`, `BLOCK_…`), not by reading files in a row.
 <!-- LYCORIS:END -->

@@ -36,7 +36,7 @@ Edit existing code only as whole blocks between anchors (`markup.md`).
 
 ## Finishing the phase
 
-1. Run the markup self-check from `markup.md` (in the Python profile this includes `doxygen`).
+1. Run the markup self-check from `markup.md`: `python3 lycoris/tools/check.py`, and `doxygen` in the Python profile. Fix every FAIL.
 2. Run `lycoris/protocols/verify.md` for the phase. The phase is not handed over until verification passes.
 3. Update documentation by the trigger table in `change-docs.md`: requirement statuses (`implemented`), `CHANGE_SUMMARY`, phase status `done`.
 4. Commit: `PHASE-N: <what was done> (REQ-…)`.
@@ -54,7 +54,7 @@ Scenarios: UC-… → passed / failed, proven by what
 Not done: <what and why> or "all per plan"
 Delta to shared artifacts: <what to change in graph, requirements, plan and why> or "none"
 Assumptions: <result of grep ASSUMPTION over phase files> or "none"
-Markup check: <self-check and doxygen result, or "doxygen not installed">
+Markup check: <summary line of check.py; doxygen warnings count, or "doxygen not installed">
 How to check by hand: <commands>
 ```
 

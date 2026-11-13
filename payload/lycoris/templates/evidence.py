@@ -1,6 +1,6 @@
 ## @file evidence.py
 #  @brief evidence-based testing helpers: write and read evidence records keyed by requirement ID
-#  @version 1.0.0
+#  @version 1.1.0
 #
 #  @purpose let code leave machine-checkable proof that a requirement invariant held,
 #           and let tests and agents get a verdict by requirement ID
@@ -15,15 +15,18 @@
 #    - evidence — write one evidence record
 #    - parse_trace — extract evidence records from log text
 #    - verdict — final verdict for a requirement over a trace
-#  @changesummary v1.0.0 — first version
+#  @changesummary v1.1.0 — logger level INFO by default; damaged record fails its own requirement
 #
 # Copy this file into the project code and add module M-EVIDENCE to the root graph.
+# The application must attach a log handler (file or stream) at level INFO, or records go nowhere.
 
 import json
 import logging
 from typing import Any, Iterable
 
 log = logging.getLogger("lycoris.evidence")
+# ok-records are INFO. Without an explicit level the default WARNING drops them and verdict() says no_data.
+log.setLevel(logging.INFO)
 
 EVIDENCE_MARK = "[EVIDENCE]"
 
@@ -48,11 +51,13 @@ def parse_trace(lines: Iterable[str]) -> list[dict[str, Any]]:
         pos = line.find(EVIDENCE_MARK)
         if pos == -1:
             continue
-        payload = line[line.find("{", pos):]
+        head = line[pos + len(EVIDENCE_MARK):]
+        req = head[1:head.find("]")] if head.startswith("[") and "]" in head else "?"
         try:
-            records.append(json.loads(payload))
+            records.append(json.loads(line[line.find("{", pos):]))
         except json.JSONDecodeError:
-            records.append({"req": "?", "signal": "fail", "clause": "unparsed record", "raw": line})
+            # a cut or damaged record counts against its requirement, never as "no data"
+            records.append({"req": req, "signal": "fail", "clause": "unparsed record", "raw": line})
     return records
 
 

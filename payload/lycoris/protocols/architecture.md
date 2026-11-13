@@ -30,7 +30,13 @@ For every open choice (language, framework, storage, model, deployment):
 2. Score each by the rubrics from `context.xml`: pros, cons, hidden risks.
 3. Cite research cards. If there are none, propose `lycoris research`.
 4. Recommend one only after the operator has stated criteria.
-5. After the operator chooses, record `DEC-NNN` in `research/decisions.md` and update `context.xml`.
+5. After the operator chooses, record `DEC-NNN` in `research/decisions.md` and update `context.xml`, including exact library versions in `Stack` → `Versions`.
+
+Library rules:
+- Prefer mainstream libraries the model was trained on; the fewer exotic dependencies, the fewer mixed-up APIs.
+- Wrap a non-standard or fast-moving API in a thin wrapper plugin with its own contract and request/response logs, and call only the wrapper.
+- Pin versions (lock file) and name them in `context.xml`, so every agent generates against the same API.
+  Why: models average APIs across library versions; a pinned version, a wrapper with logs and a working example remove most of that.
 
 If a framework changes versions often, or the choice rests on an untested hypothesis, do not argue on paper: build a Micro MVP (`prototype.md`).
 

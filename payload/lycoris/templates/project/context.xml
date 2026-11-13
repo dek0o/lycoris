@@ -30,7 +30,9 @@
     <Deployment></Deployment>
     <!-- python-doxygen | anchors -->
     <MarkupProfile></MarkupProfile>
-    <!-- Code and test paths for self-check commands and grep slices, e.g.: src, tests -->
+    <!-- Exact versions of the libraries that matter, e.g.: fastapi 0.115, qdrant-client 1.12 -->
+    <Versions></Versions>
+    <!-- Code and test paths for check.py and grep slices, e.g.: src, tests -->
     <CodePaths></CodePaths>
   </Stack>
 

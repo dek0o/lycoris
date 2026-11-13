@@ -71,7 +71,7 @@ def hybrid_search(query: str, top_k: int = 5) -> list[Chunk]:
 # endregion SECTION_FUSION
 ```
 
-Custom fields (`@purpose`, `@scope`, `@depends`, `@links`, `@rationale`, `@aag`, `@keywords`, `@modulemap`, `@changesummary`, `@sideeffects`) are declared in `lycoris/templates/Doxyfile`.
+Custom fields (`@purpose`, `@scope`, `@depends`, `@links`, `@rationale`, `@aag`, `@keywords`, `@modulemap`, `@changesummary`, `@sideeffects`) are declared in `lycoris/templates/Doxyfile`. `@param`, `@return` and `@invariant` are built-in Doxygen commands.
 
 Run `doxygen lycoris/templates/Doxyfile` after edits in this profile. It reports markup errors on the console and builds the XML code overview. If `doxygen` is not installed, say so in the phase report instead of skipping silently.
 Why Doxygen: models know the format well, which makes markup more stable; the tool checks it for free and is fast (about 50k lines per minute).
@@ -115,6 +115,19 @@ File header: `START_MODULE_CONTRACT` … `END_MODULE_CONTRACT`, `START_MODULE_MA
 | The contract stays pressed against its code; never move it to a separate file or tool | Token distance between description and code degrades the agent |
 | Experimental notebooks are not marked up | Markup pays off on code that lives and gets edited |
 
+## Code style for models
+
+Write code the way a model reads it:
+
+| Rule | Why |
+|---|---|
+| Text proximity: keep logically related code close together | Attention holds context and relations better over short distances |
+| Linear first: a sequence of steps before nesting and many small functions | Premature fragmentation scatters one thought across the file |
+| Explicit and concrete over clever and generic | The model has to re-derive every indirection on each read |
+| Informative names for variables and functions | Names are anchors too |
+| Comments say why, not what | Intent is the part that cannot be read from the code |
+| Simple data structures until a richer one is needed | Fewer shapes to track |
+
 ## Editing marked-up code
 
 Read the file first and take the exact block text with its anchors. When replacing a block, section or function, the search fragment starts at the opening anchor and ends at the closing one — in both the search and the replacement part. Take line numbers only from a fresh read, never from memory.
@@ -140,16 +153,22 @@ Why: grep sits highest in agents' learned trajectories; they will grep regardles
 
 ## Markup self-check
 
-The framework ships no validators; the agent checks itself. Minimum before handing over a phase:
+Two halves. The algorithmic half is a script; the semantic half is the agent.
 
 ```bash
-# anchor pairing (the two numbers in each pair must match)
-grep -rhoE "# region [A-Z0-9_]+" src | wc -l;   grep -rhoE "# endregion [A-Z0-9_]+" src | wc -l
-grep -rhoE "START_(BLOCK|SECTION)_[A-Z0-9_]+" src | wc -l;   grep -rhoE "END_(BLOCK|SECTION)_[A-Z0-9_]+" src | wc -l
-# files without a module contract
-grep -rLE "@purpose|START_MODULE_CONTRACT" src
-# requirement IDs in code: each must exist in the registry and not be dropped
-grep -rhoE "REQ-[0-9]+" src tests | sort -u
-# Python profile: markup errors
+# from the project root; code paths come from context.xml -> Stack -> CodePaths
+python3 lycoris/tools/check.py
+# Python profile: markup errors and the XML code overview
 doxygen lycoris/templates/Doxyfile && cat lycoris/project/.doxygen/warnings.log
 ```
+
+`check.py` (stdlib only) reports `[FAIL] file:line — reason` for:
+- anchors: unclosed, crossed, mismatched closing name, duplicate names in a file (regions and `START_`/`END_`, including `MODULE_CONTRACT`, `MODULE_MAP`, `CHANGE_SUMMARY`, `CONTRACT:`);
+- product files without a module contract;
+- `REQ-NNN` in code that is missing from the registry or `dropped`; requirements marked `implemented` or `verified` that no code references;
+- log and evidence references `[M-…][function][BLOCK_…]` to a block that does not exist.
+
+Run both before handing over a phase and paste the summary line into the phase report. Fix every FAIL; never edit the script to silence one.
+
+What the script cannot see is the agent's half: whether a contract is true, whether PURPOSE states intent, whether a block name says what the block does. That is checked in `review` and `sweep`.
+Why a script: requirement threading must be checkable both by algorithms and by agents; counting anchors by hand or with `wc -l` misses swapped, crossed and renamed pairs.

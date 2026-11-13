@@ -42,6 +42,15 @@ def test_hybrid_search_dedup_leaves_evidence(index, trace):
 
 `evidence()` and `verdict()` are project helpers. The method's author has not published his. A reference Python implementation is in `lycoris/templates/evidence.py`: copy it into the project code and register it as a graph module.
 
+**Logging must be switched on, or evidence vanishes.** Python logging defaults to WARNING: block logs and ok-evidence at INFO are silently dropped and every verdict becomes "no data". The skeleton phase configures a handler at level INFO for the application and this fixture for tests:
+
+```python
+@pytest.fixture
+def trace(caplog):
+    caplog.set_level(logging.INFO)
+    return lambda: caplog.messages
+```
+
 Why: usually two lines of code, and the output is a machine-checkable answer to "was REQ-015 fulfilled in this run".
 
 Quality requirements become invariants too: "recall@5 on the control set ≥ X", "the answer cites only retrieved chunks", "embedding shape = 768".
@@ -74,6 +83,11 @@ LLM answer quality and other complex logic are judged by a critic model over the
 
 In autonomous testing and fixing keep an attempt counter per failure. After the third failed attempt stop and escalate (`fix.md`). Before any fix, search the symptom in `lycoris/project/fixes.xml`.
 Why: without a counter the agent circles; without the fix base it re-solves what is already solved.
+
+## Service scripts
+
+Keep two folders for the agent's own tooling: `service_scripts/` (environment checks, start/stop, deploy and config diagnostics) and `tests/`. When a failure smells of environment or deployment, write or reuse a service script instead of typing ad-hoc commands; throwaway probes are deleted once the thing works.
+Why: many bugs come from deployment and wrong environment configuration, and agents were trained to administer the environment through scripts while building a chain of proof.
 
 ## CLI for the tester agent
 

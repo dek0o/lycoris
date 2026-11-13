@@ -15,10 +15,12 @@ Why: a linear to-do list has no context or goals. A development plan describes p
 3. **Fill every phase** `PHASE-N`: `Purpose` (with a `GOAL` link); `Reqs`; `Modules`; `OWNER` (a member from `context.xml` → `Team`); `BRANCH`; `WriteScope`; `Actions` `A-N-K` as descriptions of what to create or change and why, no code; `Verification` (scenarios to walk, log markers and `REQ` evidence that must appear); `DoneWhen`.
 4. **Check non-overlap.** `WriteScope` of phases that may run in parallel do not intersect. Dependencies go to `DependsOn`.
 5. **Check coverage.** Every `must` requirement is in at least one phase. Every graph module is in at least one phase. Show gaps to the operator.
-6. **Put a skeleton phase first:** project frame, State, log and evidence helpers (`lycoris/templates/evidence.py`), the tester CLI. Its code, written by the strong model, becomes the markup sample for all later phases.
+6. **Put a skeleton phase first:** project frame, State, logging switched on at level INFO, evidence helpers (`lycoris/templates/evidence.py`) with the `trace` test fixture, the tester CLI, a `service_scripts/` folder with an environment check and a run script, pinned dependency versions. Its code, written by the strong model, becomes the markup sample for all later phases.
    Why: work is handed between models through marked-up code, not through a brief.
 7. **Plan reuse of prototype code explicitly:** which prototype parts are carried over, by which phase.
-8. **Approval package** per `approve.md`: phase table (purpose, requirements, owner, branch, size), order and dependencies, uncovered requirements. Ask for `lycoris approve G4-PLAN`.
+8. **Mental test.** Before asking for approval, walk each `must` use case through the plan on paper: which phase delivers each step, which module handles it, what data passes between modules, which evidence proves it. Every step with no owner module, no phase or no evidence is a gap: fix the plan or show the gap to the operator.
+   Why: a dry run of the key data flows finds holes in the plan before any code exists.
+9. **Approval package** per `approve.md`: phase table (purpose, requirements, owner, branch, size), order and dependencies, uncovered requirements, gaps found by the mental test. Ask for `lycoris approve G4-PLAN`.
 
 ## Do not
 

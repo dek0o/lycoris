@@ -3,15 +3,17 @@
 # Gives: markup warnings on the console and in warnings.log, and an XML code overview
 #        in lycoris/project/.doxygen/xml (the code-level graph; graph.xml stays a root graph).
 # Field set reconstructed from the method author's public posts; his own Doxyfile is private.
+# Verified with doxygen 1.18.0 on the markup samples: 0 warnings.
 
 PROJECT_NAME           = "LYCORIS project"
 OUTPUT_DIRECTORY       = lycoris/project/.doxygen
 
-# Adjust to the project: code paths come from context.xml -> Stack -> CodePaths
-INPUT                  = src app
+# Scans the whole project by default. To narrow it, list the code paths from
+# context.xml -> Stack -> CodePaths in INPUT. A path that does not exist only gives a warning.
+INPUT                  = .
 FILE_PATTERNS          = *.py
 RECURSIVE              = YES
-EXCLUDE_PATTERNS       = */tests/* */.venv/* */node_modules/*
+EXCLUDE_PATTERNS       = */lycoris/* */research/* */tests/* */.venv/* */venv/* */node_modules/* */service_scripts/*
 
 EXTRACT_ALL            = YES
 EXTRACT_PRIVATE        = YES
@@ -31,17 +33,18 @@ WARN_IF_DOC_ERROR      = YES
 WARN_NO_PARAMDOC       = NO
 WARN_LOGFILE           = lycoris/project/.doxygen/warnings.log
 
-# LYCORIS contract fields
-ALIASES               += "purpose=\par PURPOSE\n"
-ALIASES               += "scope=\par SCOPE\n"
-ALIASES               += "depends=\par DEPENDS\n"
-ALIASES               += "links=\par LINKS\n"
-ALIASES               += "rationale=\par RATIONALE\n"
-ALIASES               += "aag=\par AAG\n"
-ALIASES               += "keywords=\par KEYWORDS\n"
-ALIASES               += "modulemap=\par MODULE_MAP\n"
-ALIASES               += "changesummary=\par CHANGE_SUMMARY\n"
-ALIASES               += "sideeffects=\par SIDE_EFFECTS\n"
+# LYCORIS contract fields. '^^' ends the paragraph title; a literal \n there breaks every field.
+# @param, @return and @invariant are built-in Doxygen commands and need no alias.
+ALIASES               += "purpose=@par PURPOSE^^"
+ALIASES               += "scope=@par SCOPE^^"
+ALIASES               += "depends=@par DEPENDS^^"
+ALIASES               += "links=@par LINKS^^"
+ALIASES               += "rationale=@par RATIONALE^^"
+ALIASES               += "aag=@par AAG^^"
+ALIASES               += "keywords=@par KEYWORDS^^"
+ALIASES               += "modulemap=@par MODULE_MAP^^"
+ALIASES               += "changesummary=@par CHANGE_SUMMARY^^"
+ALIASES               += "sideeffects=@par SIDE_EFFECTS^^"
 
 # Call graph needs graphviz; set HAVE_DOT = YES if it is installed
 HAVE_DOT               = NO

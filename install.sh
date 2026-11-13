@@ -4,7 +4,7 @@
 #   ./install.sh --update <папка-проекта>   — обновление ядра (то же делает ./update.sh)
 #   ./install.sh --update --force <папка>   — обновить, даже если файлы ядра правили в проекте
 #                                             (изменённые файлы сохраняются в lycoris/.backup/)
-# Ядро (перезаписывается): блок LYCORIS в AGENTS.md, lycoris/rules, lycoris/protocols, lycoris/templates, lycoris/guides.
+# Ядро (перезаписывается): блок LYCORIS в AGENTS.md, lycoris/rules, lycoris/protocols, lycoris/templates, lycoris/guides, lycoris/tools.
 # Не трогается никогда: lycoris/project/*, research/*, остальное содержимое AGENTS.md и CLAUDE.md, код проекта.
 set -euo pipefail
 
@@ -34,7 +34,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 PAYLOAD="$SRC/payload"
 TARGET="$(cd "$TARGET" && pwd)"
 NEW_VERSION="$(tr -d '[:space:]' < "$SRC/VERSION")"
-MANAGED_DIRS="rules protocols templates guides"
+MANAGED_DIRS="rules protocols templates guides tools"
 MANIFEST="$TARGET/lycoris/.manifest"
 TODAY="$(date +%Y-%m-%d)"
 
@@ -63,6 +63,15 @@ if [ "$MODE" = "install" ] && [ -n "$OLD_VERSION" ]; then
 fi
 if [ "$MODE" = "update" ] && [ -z "$OLD_VERSION" ]; then
   echo "LYCORIS в $TARGET не установлен. Для установки: ./install.sh \"$TARGET\"" >&2
+  exit 1
+fi
+
+# --- 0. Проверка маркеров блока в AGENTS.md: до любых изменений ---
+if [ -f "$TARGET/AGENTS.md" ] && grep -q '<!-- LYCORIS:BEGIN' "$TARGET/AGENTS.md" \
+   && ! grep -q '<!-- LYCORIS:END -->' "$TARGET/AGENTS.md"; then
+  echo "В AGENTS.md есть начало блока LYCORIS, но нет его конца (<!-- LYCORIS:END -->)." >&2
+  echo "Замена стёрла бы всё после начала блока. Восстановите маркер конца и повторите." >&2
+  echo "Ничего не изменено." >&2
   exit 1
 fi
 

@@ -13,7 +13,7 @@ Why: without anchors the agent thrashes across files. With logs bound to blocks 
    Why: otherwise the agent re-solves what is solved, sometimes worse than last time.
 2. **Reproduce.** Run the scenario through the CLI or a test and get a log slice. No reproduction — no fix.
 3. **Build the failure packet** (five fields, `verify.md`). Find the first diverging block by the log line where belief and fact part.
-4. **Reach the block.** Open it by `[M-…][function][BLOCK_…]`. Look at neighbours through contracts and grep slices. Check database state and configs if the block depends on them.
+4. **Reach the block.** Open it by `[M-…][function][BLOCK_…]`. Look at neighbours through contracts and grep slices. Check database state and configs if the block depends on them. If the failure smells of environment or deployment, run the environment check from `service_scripts/` first, or add one.
 5. **Classify the cause:**
 
    | Cause | Action |

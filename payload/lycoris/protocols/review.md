@@ -13,7 +13,7 @@ Main reviewer rule: **do not trust the executor's report; read the files.** Ever
 
 ### 1. Markup
 
-- Self-check from `lycoris/rules/markup.md`: anchor pairing, module contracts, requirement IDs.
+- Run `python3 lycoris/tools/check.py` yourself; do not take the summary line from the executor's report. It covers anchors, module contracts, requirement IDs, log block references.
 - Contracts match the code: purpose, scope, inputs and outputs, dependencies. Hunt for false statements.
 - Markup is English and compressed; PURPOSE states intent, not mechanics.
 - No contract bloat: trivial functions carry no contracts.

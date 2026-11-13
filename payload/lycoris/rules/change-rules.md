@@ -6,7 +6,7 @@ Command: `lycoris rule <what>`. Principle: **the agent proposes, the human appro
 
 | Layer | Where | Who changes |
 |---|---|---|
-| Framework core | LYCORIS block of `AGENTS.md`, `lycoris/rules/`, `lycoris/protocols/`, `lycoris/templates/`, `lycoris/guides/` | Only in the framework repository. Arrives via `update.sh`, which overwrites these files |
+| Framework core | LYCORIS block of `AGENTS.md`, `lycoris/rules/`, `lycoris/protocols/`, `lycoris/templates/`, `lycoris/guides/`, `lycoris/tools/` | Only in the framework repository. Arrives via `update.sh`, which overwrites these files |
 | Project-local rules | `lycoris/project/rules-local.md` | The agent, after the operator approves a proposal |
 
 A local rule may refine or tighten the core. It cannot weaken a hard prohibition from `AGENTS.md`: that requires a core change in the framework repository.
