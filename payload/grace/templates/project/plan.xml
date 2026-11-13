@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Development plan. Protocol: grace/protocols/plan.md.
+     A phase is a product part (graph modules), not a kind of work. Size: about one hour of autonomous work.
+     Phase STATUS: planned | approved | in_progress | done | accepted | reopened
+     Actions are descriptions, no code.
+
+Example:
+
+  <PHASE-2 TITLE="hybrid search" STATUS="approved" OWNER="Alex" BRANCH="grace/phase-2-retriever" DependsOn="PHASE-1">
+    <Purpose>find relevant chunks (GOAL-1.1)</Purpose>
+    <Reqs>REQ-012, REQ-015</Reqs>
+    <Modules>M-RETRIEVER, M-INDEX</Modules>
+    <WriteScope>app/retrieval/**, tests/retrieval/**</WriteScope>
+    <Actions>
+      <A-2-1>create M-INDEX: load and store chunks; contract + logs</A-2-1>
+      <A-2-2>create M-RETRIEVER: two searches + fusion; evidence for REQ-015</A-2-2>
+      <A-2-3>add the search command to the tester CLI</A-2-3>
+    </Actions>
+    <Verification>UC-003 via CLI; log has [M-RETRIEVER][hybrid_search][BLOCK_FUSE_AND_DEDUP]; verdicts REQ-012, REQ-015 = ok</Verification>
+    <DoneWhen>verification passed, markup self-check clean, phase report shown</DoneWhen>
+  </PHASE-2>
+-->
+<DevelopmentPlan UPDATED="">
+</DevelopmentPlan>

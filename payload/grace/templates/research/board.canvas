@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {"id": "a1b2c3d4e5f60001", "type": "text", "x": 0, "y": 0, "width": 360, "height": 120, "text": "# Тема\nИсходный вопрос или задание"},
+    {"id": "a1b2c3d4e5f60002", "type": "file", "x": 0, "y": 200, "width": 360, "height": 200, "file": "cards/тема/Карточка.md"},
+    {"id": "a1b2c3d4e5f60003", "type": "text", "x": 440, "y": 200, "width": 320, "height": 120, "color": "4", "text": "Подтверждённый вывод"},
+    {"id": "a1b2c3d4e5f60004", "type": "text", "x": 440, "y": 360, "width": 320, "height": 120, "color": "3", "text": "Гипотеза"},
+    {"id": "a1b2c3d4e5f60005", "type": "text", "x": 440, "y": 520, "width": 320, "height": 120, "color": "1", "text": "Противоречие или риск"}
+  ],
+  "edges": [
+    {"id": "b1b2c3d4e5f60001", "fromNode": "a1b2c3d4e5f60001", "toNode": "a1b2c3d4e5f60002", "label": "источник"},
+    {"id": "b1b2c3d4e5f60002", "fromNode": "a1b2c3d4e5f60002", "toNode": "a1b2c3d4e5f60003", "label": "подтверждает"},
+    {"id": "b1b2c3d4e5f60003", "fromNode": "a1b2c3d4e5f60002", "toNode": "a1b2c3d4e5f60004", "label": "наводит на мысль"},
+    {"id": "b1b2c3d4e5f60004", "fromNode": "a1b2c3d4e5f60002", "toNode": "a1b2c3d4e5f60005", "label": "противоречит"}
+  ]
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registry of primary requirements. Protocol: grace/protocols/requirements.md.
+     IDs are never reused. Nothing is deleted: an unneeded entry gets STATUS="dropped".
+     STATUS: draft | approved | implemented | verified | deferred | dropped | changed
+     PRIORITY: must | should | could
+     SOURCE: intake:<block> | research:<card> | proto:<name> | chat:<date> | legacy:<where>
+     Text: English, compressed. Quote: the operator's original words, when the exact wording matters.
+
+Examples (this comment stays; it is a reference):
+
+  <REQ-015 STATUS="approved" PRIORITY="must" SOURCE="intake:D3" ADDED="2026-11-13" GOAL="GOAL-1.1">
+    <Text>search never returns the same chunk twice</Text>
+    <Quote>чтобы в ответе не повторялась одна и та же цитата</Quote>
+    <Why>duplicates push useful chunks out of the answer</Why>
+    <INV-015-1>chunk ids in a result are unique</INV-015-1>
+    <Acceptance>CLI query "password reset": no repeats in the result</Acceptance>
+    <Modules>M-RETRIEVER</Modules>
+  </REQ-015>
+
+  <UC-003 ACTOR="support agent" STATUS="approved" DEMO="yes">
+    <Goal>get a cited answer to a customer question</Goal>
+    <Flow>enters question, system finds chunks, composes answer, shows answer + links</Flow>
+    <Reqs>REQ-012, REQ-015</Reqs>
+  </UC-003>
+
+  <OQ-002 STATUS="open" BLOCKS="G2" ADDED="2026-11-13">index storage: local or managed service?</OQ-002>
+
+  <CR-001 STATUS="draft" TARGET="REQ-015" ADDED="2026-11-20">
+    <Change>uniqueness by chunk text, not by id</Change>
+    <Why>the same text enters the index from two articles</Why>
+    <Affects>M-RETRIEVER, PHASE-2</Affects>
+  </CR-001>
+-->
+<RequirementsRegistry UPDATED="">
+  <Requirements>
+  </Requirements>
+
+  <UseCases>
+  </UseCases>
+
+  <OpenQuestions>
+  </OpenQuestions>
+
+  <ChangeRequests>
+  </ChangeRequests>
+</RequirementsRegistry>

@@ -1,0 +1,49 @@
+# Doxyfile for the python-doxygen markup profile (GRACE).
+# Run from the project root:  doxygen grace/templates/Doxyfile
+# Gives: markup warnings on the console and in warnings.log, and an XML code overview
+#        in grace/project/.doxygen/xml (the code-level graph; graph.xml stays a root graph).
+# Field set reconstructed from the method author's public posts; his own Doxyfile is private.
+
+PROJECT_NAME           = "GRACE project"
+OUTPUT_DIRECTORY       = grace/project/.doxygen
+
+# Adjust to the project: code paths come from context.xml -> Stack -> CodePaths
+INPUT                  = src app
+FILE_PATTERNS          = *.py
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */tests/* */.venv/* */node_modules/*
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+
+# Only the XML overview and the warnings are needed
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+XML_PROGRAMLISTING     = NO
+
+# Warnings = the markup check. Functions without contracts are normal (only ~10% carry one).
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_LOGFILE           = grace/project/.doxygen/warnings.log
+
+# GRACE contract fields
+ALIASES               += "purpose=\par PURPOSE\n"
+ALIASES               += "scope=\par SCOPE\n"
+ALIASES               += "depends=\par DEPENDS\n"
+ALIASES               += "links=\par LINKS\n"
+ALIASES               += "rationale=\par RATIONALE\n"
+ALIASES               += "aag=\par AAG\n"
+ALIASES               += "keywords=\par KEYWORDS\n"
+ALIASES               += "modulemap=\par MODULE_MAP\n"
+ALIASES               += "changesummary=\par CHANGE_SUMMARY\n"
+ALIASES               += "sideeffects=\par SIDE_EFFECTS\n"
+
+# Call graph needs graphviz; set HAVE_DOT = YES if it is installed
+HAVE_DOT               = NO
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
