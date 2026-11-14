@@ -2,7 +2,7 @@
 
 ## На согласование: <ID> — <название>
 
-<!-- ID: PHASE-N, G1-REQUIREMENTS, G2-ARCHITECTURE, G4-PLAN, G6-RELEASE, CR-NNN, RP-NNN, FIX-NNN -->
+<!-- ID: G5-PHASE-N, G1-REQUIREMENTS, G2-ARCHITECTURE, G3-PROTOTYPE, G4-PLAN, G6-RELEASE, CR-NNN, RP-NNN, FIX-NNN -->
 
 **Что утверждается:**
 

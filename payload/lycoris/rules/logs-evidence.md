@@ -86,7 +86,7 @@ Why: without a counter the agent circles; without the fix base it re-solves what
 
 ## Service scripts
 
-Keep two folders for the agent's own tooling: `service_scripts/` (environment checks, start/stop, deploy and config diagnostics) and `tests/`. When a failure smells of environment or deployment, write or reuse a service script instead of typing ad-hoc commands; throwaway probes are deleted once the thing works.
+Keep two folders for the agent's own tooling: `service_scripts/` (environment checks, start/stop, deploy and config diagnostics) and `tests/`. When a failure smells of environment or deployment, write or reuse a service script instead of typing ad-hoc commands. Both folders are the agent's sandbox: throwaway probes are deleted once the thing works; `check.py` and Doxygen skip `service_scripts/`.
 Why: many bugs come from deployment and wrong environment configuration, and agents were trained to administer the environment through scripts while building a chain of proof.
 
 ## CLI for the tester agent

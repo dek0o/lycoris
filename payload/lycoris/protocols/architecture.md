@@ -35,7 +35,7 @@ For every open choice (language, framework, storage, model, deployment):
 Library rules:
 - Prefer mainstream libraries the model was trained on; the fewer exotic dependencies, the fewer mixed-up APIs.
 - Wrap a non-standard or fast-moving API in a thin wrapper plugin with its own contract and request/response logs, and call only the wrapper.
-- Pin versions (lock file) and name them in `context.xml`, so every agent generates against the same API.
+- Take versions from the environment, not from memory: have the agent scan what is actually installed, then pin (lock file) and name the versions in `context.xml`, so every agent generates against the same API.
   Why: models average APIs across library versions; a pinned version, a wrapper with logs and a working example remove most of that.
 
 If a framework changes versions often, or the choice rests on an untested hypothesis, do not argue on paper: build a Micro MVP (`prototype.md`).

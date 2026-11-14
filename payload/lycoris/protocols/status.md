@@ -9,7 +9,7 @@ Why: project state lives in artifacts, not in session memory. Any member's agent
 
 ## Steps of `lycoris status`
 
-1. Read `lycoris/VERSION`, `lycoris/project/approvals.xml`, `lycoris/project/plan.xml`, open `OQ` and `CR` in `requirements.xml`.
+1. Read `lycoris/VERSION`, `lycoris/project/approvals.xml`, `lycoris/project/plan.xml`, open `OQ` and `CR` in `requirements.xml`, the project name and `Team` in `context.xml`, the last `INSTALL`/`UPDATE` and `SWEEP` lines in `rules-changelog.md`. Read `graph.xml` only for the state checks below or when a map is asked for.
 2. Determine the stage:
 
    | State of approvals | Stage | Next protocol |
@@ -53,6 +53,6 @@ Report any inconsistency to the operator; do not fix it silently:
 - `G4` approved while one of `G1`, `G2`, `G3` is not;
 - a module in code that is missing from the graph, or the reverse;
 - a phase `in_progress` whose owner is not in `Team`;
-- `lycoris/VERSION` newer than `rules-changelog.md` knows (after a framework update start a new session so the harness reloads `AGENTS.md`).
+- `lycoris/VERSION` differs from the version in the last `INSTALL` or `UPDATE` line of `rules-changelog.md` (after a framework update start a new session so the harness reloads `AGENTS.md`).
 
 **Next protocol:** per the table in step 2.

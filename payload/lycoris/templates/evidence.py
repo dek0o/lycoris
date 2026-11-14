@@ -1,6 +1,6 @@
 ## @file evidence.py
 #  @brief evidence-based testing helpers: write and read evidence records keyed by requirement ID
-#  @version 1.1.0
+#  @version 1.2.0
 #
 #  @purpose let code leave machine-checkable proof that a requirement invariant held,
 #           and let tests and agents get a verdict by requirement ID
@@ -11,12 +11,11 @@
 #             One log line with JSON payload: readable by grep and by scripts.
 #  @aag Code -> evidence(REQ, ok) -> log line; Test -> verdict(trace, REQ) -> ok | fail | no_data
 #  @keywords EBT, evidence, verdict, invariant, proof, no data, trace
-#  @modulemap
-#    - evidence — write one evidence record
-#    - parse_trace — extract evidence records from log text
-#    - verdict — final verdict for a requirement over a trace
-#  @changesummary v1.1.0 — logger level INFO by default; damaged record fails its own requirement
-#
+#  @modulemap evidence — write one evidence record;
+#             parse_trace — extract evidence records from log text;
+#             verdict — final verdict for a requirement over a trace
+#  @changesummary v1.2.0 — any damaged record (no JSON, non-object, missing req or signal) fails its own requirement
+
 # Copy this file into the project code and add module M-EVIDENCE to the root graph.
 # The application must attach a log handler (file or stream) at level INFO, or records go nowhere.
 
@@ -53,11 +52,25 @@ def parse_trace(lines: Iterable[str]) -> list[dict[str, Any]]:
             continue
         head = line[pos + len(EVIDENCE_MARK):]
         req = head[1:head.find("]")] if head.startswith("[") and "]" in head else "?"
+        # a cut or damaged record counts against its requirement, never as "no data" and never as a crash
+        damaged = {"req": req, "signal": "fail", "clause": "unparsed record", "raw": line}
+        brace = line.find("{", pos)
+        if brace == -1:
+            records.append(damaged)
+            continue
         try:
-            records.append(json.loads(line[line.find("{", pos):]))
+            record = json.loads(line[brace:])
         except json.JSONDecodeError:
-            # a cut or damaged record counts against its requirement, never as "no data"
-            records.append({"req": req, "signal": "fail", "clause": "unparsed record", "raw": line})
+            records.append(damaged)
+            continue
+        if not isinstance(record, dict):
+            records.append(damaged)
+            continue
+        if not record.get("req"):
+            record["req"] = req
+        if record.get("signal") not in ("ok", "fail"):
+            record["signal"] = "fail"
+        records.append(record)
     return records
 
 

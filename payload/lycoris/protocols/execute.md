@@ -36,11 +36,13 @@ Edit existing code only as whole blocks between anchors (`markup.md`).
 
 ## Finishing the phase
 
-1. Run the markup self-check from `markup.md`: `python3 lycoris/tools/check.py`, and `doxygen` in the Python profile. Fix every FAIL.
-2. Run `lycoris/protocols/verify.md` for the phase. The phase is not handed over until verification passes.
-3. Update documentation by the trigger table in `change-docs.md`: requirement statuses (`implemented`), `CHANGE_SUMMARY`, phase status `done`.
-4. Commit: `PHASE-N: <what was done> (REQ-…)`.
-5. **Stop and show the phase report.** This is checkpoint `G5-PHASE-N`.
+The order matters: statuses first, so the checker sees this phase's requirements; verification last, so nothing overwrites its result.
+
+1. Update documentation by the trigger table in `change-docs.md`: `CHANGE_SUMMARY` of touched modules; every requirement implemented in this phase gets status `implemented`.
+2. Run the markup self-check from `markup.md`: `python3 lycoris/tools/check.py` without arguments, and `doxygen` in the Python profile. Fix every FAIL. The checker now also fails on an `implemented` requirement that no product code references.
+3. Run `lycoris/protocols/verify.md` for the phase. It moves requirements with verdict `ok` to `verified`; do not set them back. The phase is not handed over until verification passes.
+4. Set the phase status to `done`. Commit: `PHASE-N: <what was done> (REQ-…)`.
+5. **Stop and show the phase report.** This is checkpoint `G5-PHASE-N`. The phase becomes `accepted` only on the operator's approval.
 
 ## Phase report
 

@@ -16,8 +16,8 @@ Why: the model trusts what is written in code. It takes a stale contract for tru
 | Evidence for a requirement passed in `verify` | Status `verified` |
 | Operator chose an option (stack, approach, dropping an idea) | `research/decisions.md`: new `DEC-NNN` |
 | Stack or frame changed | `context.xml` + `DEC-NNN` |
-| Phase started or finished | Phase status in `plan.xml` |
-| Operator approved a checkpoint | `approvals.xml` (only on `lycoris approve`) |
+| Phase started or finished | Phase status in `plan.xml`: `in_progress`, then `done` |
+| Operator approved a checkpoint | `approvals.xml` (only on `lycoris approve`); on `G5-PHASE-N` also the phase status `accepted` in `plan.xml` |
 | Bug found and fixed | Target test, `FIX-NNN` in `fixes.xml`, the symptom into module `KEYWORDS` |
 | Source added to research | Frontmatter of the file in `research/inbox/`, a card, new tags into `research/topics.md` |
 | Rule proposal approved | `rules-local.md` and `rules-changelog.md` |

@@ -71,7 +71,7 @@ In `lycoris/project/approvals.xml`:
 
 - `BY` is a name from `context.xml` → `Team`. If it is unclear who the operator is, ask.
 - The approval is a separate commit: `G2-ARCHITECTURE: approved by <name>`.
-- Requirements in an approved `G1` get status `approved`; phases of an approved `G4` get `approved`.
+- Requirements in an approved `G1` get status `approved`; phases of an approved `G4` get `approved`; the phase of an approved `G5-PHASE-N` goes from `done` to `accepted` in `plan.xml`.
 
 ## Team approval
 

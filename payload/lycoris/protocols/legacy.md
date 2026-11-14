@@ -17,7 +17,8 @@ Run `start.md`, but state what is visible from the code (stack, interfaces, stru
 
 1. Walk the code and build `graph.xml`: modules, purpose, paths, meaningful links, data flows. No functions.
 2. For human-written code, signatures and existing comments are enough to read. Read AI-written code module by module in full.
-3. Mark each module's markup state with the `MARKUP` attribute: `none`, `traps`, `full`.
+3. Mark each module's markup state with the `MARKUP` attribute: `none`, `traps` (layer 1), `contracts` (layer 2), `full` (layers 3–4). Update it as layers land.
+   Why: `check.py` reads it. A module marked `none` or `traps` is not failed for a missing module contract, and a `legacy:` requirement not yet threaded through code is a warning, not a failure. Without the attribute the first legacy phase could never pass the check.
 4. Show the operator a Mermaid diagram and the list of places where you could not tell what the code is for.
 
 ## Step 3. Registry in hindsight

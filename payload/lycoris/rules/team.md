@@ -20,7 +20,7 @@ Shared: `lycoris/project/*.xml`, `lycoris/project/rules-local.md`, `research/dec
 
 - A phase executor does not edit them in the phase branch. If the graph, requirements or plan must change, write a **delta** in the phase report: what to change and why.
 - The delta is applied by the operator acting as architect: a separate pull request from `lycoris/shared-…`, or a separate commit prefixed `lycoris(shared):` in the same request. The operator decides which.
-- Exception: the executor updates the status of its own phase in `plan.xml` and of its own requirements (`implemented`).
+- Exceptions, all limited to the executor's own phase: the phase status in `plan.xml` (`in_progress`, `done`); the status of its requirements (`implemented`, then `verified` after verification); `FIX-NNN` entries in `fixes.xml` for failures fixed inside the phase.
 
 Why: a shared artifact is the team's agreement. A silent edit by one agent breaks everyone else's work.
 

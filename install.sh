@@ -15,7 +15,7 @@ for arg in "$@"; do
   case "$arg" in
     --update) MODE="update" ;;
     --force) FORCE=1 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     -*) echo "Неизвестный параметр: $arg" >&2; exit 2 ;;
     *) TARGET="$arg" ;;
   esac
@@ -109,6 +109,9 @@ for dir in $MANAGED_DIRS; do
   rm -rf "$TARGET/lycoris/$dir"
   cp -R "$PAYLOAD/lycoris/$dir" "$TARGET/lycoris/$dir"
 done
+# кеши и служебные файлы, случайно оказавшиеся в репозитории фреймворка, в проект не попадают
+find "$TARGET/lycoris" -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+find "$TARGET/lycoris" -type f \( -name '*.pyc' -o -name '.DS_Store' \) -delete 2>/dev/null || true
 printf '%s\n' "$NEW_VERSION" > "$TARGET/lycoris/VERSION"
 
 : > "$MANIFEST"
@@ -192,6 +195,8 @@ if [ "$MODE" = "update" ]; then
   echo "Что изменилось: $SRC/CHANGELOG.md"
   echo "Закоммитьте: git add -A && git commit -m \"LYCORIS: обновление до $NEW_VERSION\""
 else
+  printf '%s — INSTALL — фреймворк %s\n' "$TODAY" "$NEW_VERSION" \
+    >> "$TARGET/lycoris/project/rules-changelog.md"
   echo
   echo "LYCORIS $NEW_VERSION установлен в $TARGET"
   echo "Дальше:"

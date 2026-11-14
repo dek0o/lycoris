@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 ## @file check.py
 #  @brief algorithmic half of the LYCORIS markup check; stdlib only
-#  @version 1.0.0
+#  @version 1.1.0
 #
 #  @purpose catch what an agent miscounts: broken anchor pairs, lost requirement ids,
 #           log lines pointing at blocks that no longer exist
@@ -10,15 +10,15 @@
 #  @rationale requirement threading must be checkable "by algorithms and by agents";
 #             grep counters miss swapped, crossed and renamed anchors.
 #  @aag Agent -> check.py -> FAIL/WARN list with file:line -> phase report
-#  @keywords validator, anchors, pairing, nesting, REQ registry, dropped requirement, log block reference
-#  @modulemap
-#    - SECTION_INPUT: project_paths, registry, graph_modules, code_files
-#    - SECTION_CHECKS: check_anchors, check_file, check_registry_coverage
-#    - SECTION_CLI: main
-#  @changesummary v1.0.0 — first version
-#
+#  @keywords validator, anchors, pairing, nesting, REQ registry, dropped requirement, log block reference, legacy markup layers
+#  @modulemap SECTION_INPUT: project_paths, registry, graph_modules, code_files;
+#             SECTION_CHECKS: check_anchors, check_file, check_registry_coverage;
+#             SECTION_CLI: main
+#  @changesummary v1.1.0 — paths relative to project root; legacy MARKUP layers; explicit paths no longer break registry and block checks
+
 # Usage (from the project root):  python3 lycoris/tools/check.py [path ...]
 # Without paths: code paths from context.xml -> Stack -> CodePaths, else src, app, tests.
+# With paths: only those files are reported; registry coverage is skipped (it needs the whole project).
 # Exit code 1 if any FAIL. WARN lines never fail the run.
 
 import re
@@ -27,7 +27,10 @@ from pathlib import Path
 
 CODE_EXT = {".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs", ".java", ".kt", ".cs",
             ".c", ".h", ".cpp", ".hpp", ".rb", ".php", ".swift", ".scala"}
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build", ".doxygen", "lycoris"}
+SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "dist", "build", ".doxygen",
+             "lycoris", "research", "service_scripts"}
+TEST_DIRS = {"tests", "test", "__tests__"}
+LEGACY_UNMARKED = {"none", "traps"}
 
 COMMENT = re.compile(r"^\s*(#|//|/\*|\*|--|<!--)")
 REGION = re.compile(r"^\s*(?:#|//)\s*#?(end)?region\s+([A-Z][A-Z0-9_]*)\s*$")
@@ -35,12 +38,13 @@ ANCHOR = re.compile(r"\b(START|END)_(BLOCK_[A-Z0-9_]+|SECTION_[A-Z0-9_]+|MODULE_
                     r"|CHANGE_SUMMARY|CONTRACT:\s*[\w.]+)")
 REQ = re.compile(r"\bREQ-\d+\b")
 LOG_REF = re.compile(r"\[(M-[A-Z0-9-]+)\]\[[\w.<>]+\]\[((?:BLOCK|SECTION)_[A-Z0-9_]+)\]")
-MODULE_CONTRACT = re.compile(r"@purpose\b|START_MODULE_CONTRACT")
+# a module contract is the FILE header, not any function contract that happens to carry @purpose
+MODULE_CONTRACT = re.compile(r"^\s*##\s*@file\b|START_MODULE_CONTRACT", re.M)
 
 
 # region SECTION_INPUT
 #   PURPOSE: read project artifacts; every reader tolerates a missing file
-#   KEYWORDS: context.xml, requirements.xml, graph.xml, CodePaths
+#   KEYWORDS: context.xml, requirements.xml, graph.xml, CodePaths, MARKUP
 
 def strip_xml_comments(text: str) -> str:
     return re.sub(r"<!--.*?-->", "", text, flags=re.S)
@@ -55,30 +59,54 @@ def project_paths(root: Path) -> list[Path]:
     return [root / p for p in ("src", "app", "tests")]
 
 
-def registry(root: Path) -> dict[str, str] | None:
+def registry(root: Path) -> dict[str, tuple[str, str]] | None:
     path = root / "lycoris/project/requirements.xml"
     if not path.exists():
         return None
     text = strip_xml_comments(path.read_text(encoding="utf-8"))
-    return {m.group(1): m.group(2) for m in re.finditer(r'<(REQ-\d+)\b[^>]*\bSTATUS="([^"]*)"', text)}
+    reg: dict[str, tuple[str, str]] = {}
+    for m in re.finditer(r"<(REQ-\d+)\b([^>]*)>", text):
+        status = re.search(r'\bSTATUS="([^"]*)"', m.group(2))
+        source = re.search(r'\bSOURCE="([^"]*)"', m.group(2))
+        if status:
+            reg[m.group(1)] = (status.group(1), source.group(1) if source else "")
+    return reg
 
 
-def graph_modules(root: Path) -> set[str]:
+def graph_modules(root: Path) -> dict[str, tuple[str, str]]:
     path = root / "lycoris/project/graph.xml"
     if not path.exists():
-        return set()
-    return set(re.findall(r"<(M-[A-Z0-9-]+)\b", strip_xml_comments(path.read_text(encoding="utf-8"))))
+        return {}
+    text = strip_xml_comments(path.read_text(encoding="utf-8"))
+    modules: dict[str, tuple[str, str]] = {}
+    for m in re.finditer(r"<(M-[A-Z0-9-]+)\b([^>]*?)(/?)>", text):
+        if m.group(3):                      # self-closing tag is a dependency reference, not a definition
+            modules.setdefault(m.group(1), ("", "full"))
+            continue
+        markup = re.search(r'\bMARKUP="([^"]*)"', m.group(2))
+        body = text[m.end():text.find(f"</{m.group(1)}>", m.end())]
+        mod_path = re.search(r"<Path>(.*?)</Path>", body, re.S)
+        modules[m.group(1)] = (mod_path.group(1).strip() if mod_path else "", markup.group(1) if markup else "full")
+    return modules
 
 
-def code_files(paths: list[Path]) -> list[Path]:
+def code_files(root: Path, paths: list[Path]) -> list[Path]:
     files: list[Path] = []
     for p in paths:
+        p = p if p.is_absolute() else root / p
         if p.is_file() and p.suffix in CODE_EXT:
             files.append(p)
         elif p.is_dir():
-            files += [f for f in sorted(p.rglob("*"))
-                      if f.is_file() and f.suffix in CODE_EXT and not (set(f.relative_to(p).parts) & SKIP_DIRS)]
-    return files
+            files += [f for f in sorted(p.rglob("*")) if f.is_file() and f.suffix in CODE_EXT
+                      and not (set(rel_parts(root, f)) & SKIP_DIRS)]
+    return list(dict.fromkeys(files))
+
+
+def rel_parts(root: Path, path: Path) -> tuple[str, ...]:
+    try:
+        return path.resolve().relative_to(root.resolve()).parts
+    except ValueError:
+        return path.parts
 # endregion SECTION_INPUT
 
 
@@ -130,86 +158,116 @@ def check_anchors(lines: list[str]) -> tuple[list[tuple[int, str]], set[str]]:
     # endregion BLOCK_SCAN_ANCHORS
 
 
-def is_test_file(path: Path) -> bool:
-    return bool({"tests", "test", "__tests__"} & set(path.parts)) or path.name.startswith("test_") \
-        or ".test." in path.name or ".spec." in path.name
+def is_test_file(parts: tuple[str, ...]) -> bool:
+    name = parts[-1]
+    stem = name.split(".")[0]
+    return bool(TEST_DIRS & set(parts[:-1])) or stem.startswith("test_") or stem.endswith("_test") \
+        or ".test." in name or ".spec." in name
 
 
-def check_file(path: Path, reg: dict[str, str] | None, modules: set[str],
-               all_blocks: set[str], own_blocks: set[str]) -> tuple[list[tuple[int, str]], list[tuple[int, str]], set[str]]:
+def markup_level(parts: tuple[str, ...], modules: dict[str, tuple[str, str]]) -> str:
+    rel = "/".join(parts)
+    for mod_path, level in modules.values():
+        mod_path = mod_path.strip("/")
+        if mod_path and (rel == mod_path or rel.startswith(mod_path + "/")):
+            return level
+    return "full"
+
+
+def check_file(text: str, test: bool, level: str, reg: dict[str, tuple[str, str]] | None,
+               modules: dict[str, tuple[str, str]], all_blocks: set[str], own_blocks: set[str],
+               ) -> tuple[list[tuple[int, str]], list[tuple[int, str]], set[str]]:
     fails: list[tuple[int, str]] = []
     warns: list[tuple[int, str]] = []
     used_reqs: set[str] = set()
-    text = path.read_text(encoding="utf-8", errors="replace")
-    lines = text.splitlines()
-    test = is_test_file(path)
-    if not test and text.strip() and not MODULE_CONTRACT.search(text):
-        fails.append((1, "no module contract (@purpose or START_MODULE_CONTRACT)"))
-    for no, line in enumerate(lines, 1):
+    if not test and text.strip() and level not in LEGACY_UNMARKED and not MODULE_CONTRACT.search(text):
+        fails.append((1, "no module contract (file header '## @file' or START_MODULE_CONTRACT)"))
+    for no, line in enumerate(text.splitlines(), 1):
         for req in REQ.findall(line):
             used_reqs.add(req)
             if reg is not None and req not in reg:
                 fails.append((no, f"{req} is not in the requirements registry"))
-            elif reg is not None and reg[req] == "dropped":
+            elif reg is not None and reg[req][0] == "dropped":
                 fails.append((no, f"{req} has status dropped but is still referenced"))
         for module, block in LOG_REF.findall(line):
-            scope = all_blocks if test or not own_blocks else own_blocks
-            if block not in scope:
+            # product code may only point at its own blocks; tests may point at any block of the project
+            if block not in (all_blocks if test else own_blocks):
                 fails.append((no, f"log reference to {block}, but no such anchor exists" + ("" if test else " in this file")))
             if modules and module not in modules:
                 warns.append((no, f"{module} is not in the root graph"))
     return fails, warns, used_reqs
 
 
-def check_registry_coverage(reg: dict[str, str], used: set[str]) -> list[str]:
-    return [f"{req} has status {status} but no code references it"
-            for req, status in sorted(reg.items()) if status in ("implemented", "verified") and req not in used]
+def check_registry_coverage(reg: dict[str, tuple[str, str]], used: set[str]) -> tuple[list[str], list[str]]:
+    fails: list[str] = []
+    warns: list[str] = []
+    for req, (status, source) in sorted(reg.items()):
+        if status in ("implemented", "verified") and req not in used:
+            if source.startswith("legacy:"):
+                warns.append(f"{req} (legacy) is not threaded through product code yet")
+            else:
+                fails.append(f"{req} has status {status} but no product code references it")
+    return fails, warns
 # endregion SECTION_CHECKS
 
 
 # region SECTION_CLI
 #   PURPOSE: run all checks, print FAIL/WARN lines with file:line, set the exit code
-#   KEYWORDS: exit code, report
+#   KEYWORDS: exit code, report, explicit paths
 
 def main(argv: list[str]) -> int:
     root = Path.cwd()
-    paths = [Path(a) for a in argv] or project_paths(root)
-    files = code_files(paths)
+    explicit = bool(argv)
+    project = code_files(root, project_paths(root))
+    selected = code_files(root, [Path(a) for a in argv]) if explicit else project
+    scan = list(dict.fromkeys(project + selected))      # blocks are collected project-wide either way
     reg = registry(root)
     modules = graph_modules(root)
-    fails = warns = 0
+    fails = warns = legacy_unmarked = 0
 
-    def rel(p: Path) -> str:
-        try:
-            return str(p.resolve().relative_to(root.resolve()))
-        except ValueError:
-            return str(p)
-
-    anchors: dict[Path, tuple[list[tuple[int, str]], set[str]]] = {
-        f: check_anchors(f.read_text(encoding="utf-8", errors="replace").splitlines()) for f in files}
-    all_blocks = set().union(*(names for _, names in anchors.values())) if anchors else set()
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in scan}
+    anchors = {f: check_anchors(texts[f].splitlines()) for f in scan}
+    all_blocks: set[str] = set().union(*(names for _, names in anchors.values())) if anchors else set()
     used: set[str] = set()
-    for f in files:
+    for f in scan:
+        parts = rel_parts(root, f)
+        test = is_test_file(parts)
+        level = markup_level(parts, modules)
         problems, own = anchors[f]
-        file_fails, file_warns, reqs = check_file(f, reg, modules, all_blocks, own)
-        used |= reqs
+        file_fails, file_warns, reqs = check_file(texts[f], test, level, reg, modules, all_blocks, own)
+        if not test:
+            used |= reqs                                # a requirement named only in tests is not implemented
+        if f not in selected:
+            continue
+        if not test and level in LEGACY_UNMARKED and not MODULE_CONTRACT.search(texts[f]):
+            legacy_unmarked += 1
         for no, msg in sorted(problems + file_fails):
-            print(f"[FAIL] {rel(f)}:{no} — {msg}")
+            print(f"[FAIL] {'/'.join(parts)}:{no} — {msg}")
             fails += 1
         for no, msg in sorted(file_warns):
-            print(f"[WARN] {rel(f)}:{no} — {msg}")
+            print(f"[WARN] {'/'.join(parts)}:{no} — {msg}")
             warns += 1
+    if legacy_unmarked:
+        print(f"[WARN] {legacy_unmarked} legacy files without a module contract (graph MARKUP none/traps)")
+        warns += 1
     if reg is None:
         print("[WARN] lycoris/project/requirements.xml not found: requirement ids were not checked")
         warns += 1
-    else:
-        for msg in check_registry_coverage(reg, used):
-            print(f"[FAIL] lycoris/project/requirements.xml — {msg}")
-            fails += 1
-    if not files:
-        print("[WARN] no code files found in: " + ", ".join(rel(p) for p in paths))
+    elif explicit:
+        print("[WARN] explicit paths given: registry coverage skipped (run without paths before handing over a phase)")
         warns += 1
-    print(f"check.py: {len(files)} files, {fails} FAIL, {warns} WARN")
+    else:
+        cov_fails, cov_warns = check_registry_coverage(reg, used)
+        for msg in cov_fails:
+            print(f"[FAIL] lycoris/project/requirements.xml — {msg}")
+        for msg in cov_warns:
+            print(f"[WARN] lycoris/project/requirements.xml — {msg}")
+        fails += len(cov_fails)
+        warns += len(cov_warns)
+    if not selected:
+        print("[WARN] no code files found")
+        warns += 1
+    print(f"check.py: {len(selected)} files, {fails} FAIL, {warns} WARN")
     return 1 if fails else 0
 
 

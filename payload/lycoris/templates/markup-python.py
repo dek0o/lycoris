@@ -9,13 +9,11 @@
 #  @rationale RRF over weighted sum: BM25 and cosine scales incomparable.
 #             ASSUMPTION: candidate pool = 4 x top_k, untuned.
 #  @aag Retriever -> fuse(sparse, dense) -> top_k relevant chunks
-#  @keywords RAG, HybridSearch, BM25, RRF, dedup, search finds nothing, empty result,
-#            duplicate hits, "поиск не находит", "дубли в выдаче"
-#  @modulemap
-#    - SECTION_SEARCH: hybrid_search — public entry point
-#    - SECTION_FUSION: rrf_fuse, dedup_by_id — ranking merge helpers
+#  @keywords RAG, HybridSearch, BM25, RRF, dedup, search finds nothing, empty result, duplicate hits, "поиск не находит", "дубли в выдаче"
+#  @modulemap SECTION_SEARCH: hybrid_search — public entry point;
+#             SECTION_FUSION: rrf_fuse, dedup_by_id — ranking merge helpers
 #  @changesummary v1.2.0 — dedup before RRF (FIX-007, double counting)
-#
+
 # LYCORIS markup sample, Python profile: Doxygen contracts, region sections and blocks.
 # Rules: lycoris/rules/markup.md. Field set reconstructed from the method author's public posts.
 

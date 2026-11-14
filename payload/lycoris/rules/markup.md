@@ -40,7 +40,7 @@ A trivial function gets no contract and no blocks. Do not add them for uniformit
 | `LINKS` | Its graph node, requirements `REQ-…`, goal `GOAL-…` |
 | `RATIONALE` | Why this solution and not the obvious alternative. Assumptions marked `ASSUMPTION` |
 | `AAG` | "actor → action → goal" chain in one line |
-| `KEYWORDS` | Domain terms, pattern names and **symptoms** from bug reports ("search finds nothing", "empty result") |
+| `KEYWORDS` | Domain terms, pattern names and **symptoms** from bug reports ("search finds nothing", "empty result"). Always on **one line**, however long: a wrapped list is invisible to a line-based grep |
 | `MODULE_MAP` | Sections and public entry points with a few words each |
 | `CHANGE_SUMMARY` | Last change and its reason |
 
@@ -50,7 +50,7 @@ Function contract fields: `PURPOSE`, `INPUTS`, `OUTPUTS`, `SIDE_EFFECTS`, `INVAR
 
 ## Python profile: Doxygen and regions
 
-The contract is a `##` block **before** the definition. Sections and blocks are `# region NAME` / `# endregion NAME` pairs. A section contract is plain `#` lines right after the section's opening region.
+A module contract is the file header and starts with `## @file <name>`; `check.py` looks for exactly that. The contract of a function is a `##` block **before** the definition. Separate the header from ordinary comments with an empty line, and write `@modulemap` entries on the field's own lines separated by `;` — a dash list or a missing empty line makes Doxygen glue the next field into the previous one. Sections and blocks are `# region NAME` / `# endregion NAME` pairs. A section contract is plain `#` lines right after the section's opening region.
 
 ```python
 # region SECTION_FUSION
@@ -95,6 +95,7 @@ export function hybridSearch(query: string, topK = 5): Chunk[] {
   const sparse = bm25.search(query, topK * 4);
   // END_BLOCK_SPARSE_CANDIDATES
   ...
+}
 // END_SECTION_FUSION
 ```
 
@@ -138,7 +139,7 @@ In the same change update the contract, the module map and `CHANGE_SUMMARY` (`ch
 
 Uniform tags make the code queryable like a table: one grep cuts across hundreds of modules without opening the graph. Prefer a slice over reading files.
 
-| Question | Slice (Python profile; for anchors replace `@field` with `FIELD:`) |
+| Question | Slice (Python profile; for anchors replace `@field` with `FIELD:`, and `@changesummary` with `LAST_CHANGE:`) |
 |---|---|
 | Which modules implement or touch a requirement | `grep -rn "REQ-015" src` |
 | What depends on a module | `grep -rn "@depends.*M-INDEX" src` |
@@ -164,9 +165,11 @@ doxygen lycoris/templates/Doxyfile && cat lycoris/project/.doxygen/warnings.log
 
 `check.py` (stdlib only) reports `[FAIL] file:line — reason` for:
 - anchors: unclosed, crossed, mismatched closing name, duplicate names in a file (regions and `START_`/`END_`, including `MODULE_CONTRACT`, `MODULE_MAP`, `CHANGE_SUMMARY`, `CONTRACT:`);
-- product files without a module contract;
-- `REQ-NNN` in code that is missing from the registry or `dropped`; requirements marked `implemented` or `verified` that no code references;
-- log and evidence references `[M-…][function][BLOCK_…]` to a block that does not exist.
+- product files without a module contract (file header `## @file` or `START_MODULE_CONTRACT`; a function's `@purpose` does not count);
+- `REQ-NNN` in code that is missing from the registry or `dropped`; requirements marked `implemented` or `verified` that no product code references (a mention only in tests does not count);
+- log and evidence references `[M-…][function][BLOCK_…]` to a block that does not exist in the same file (tests may reference any block of the project).
+
+Run it without arguments before handing over a phase. With explicit paths it reports only those files and skips registry coverage. Test files, `service_scripts/` and legacy modules marked `MARKUP="none"` or `"traps"` in the graph are exempt from the module-contract check.
 
 Run both before handing over a phase and paste the summary line into the phase report. Fix every FAIL; never edit the script to silence one.
 

@@ -4,7 +4,7 @@
      NO functions, NO call details: code-level detail comes from Doxygen XML and grep slices.
      Each entity has its own unique tag. Links carry their meaning. Size: up to 8k tokens.
      TYPE: CORE_LOGIC | PLUGIN | STATE | INTERFACE | CLI | STORAGE | INTEGRATION | UTILITY
-     MARKUP (legacy only): none | traps | full
+     MARKUP (legacy only): none | traps | contracts | full — read by check.py; none and traps exempt the module from the module-contract check
 
 Example:
 

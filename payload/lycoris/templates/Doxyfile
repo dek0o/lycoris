@@ -13,7 +13,10 @@ OUTPUT_DIRECTORY       = lycoris/project/.doxygen
 INPUT                  = .
 FILE_PATTERNS          = *.py
 RECURSIVE              = YES
-EXCLUDE_PATTERNS       = */lycoris/* */research/* */tests/* */.venv/* */venv/* */node_modules/* */service_scripts/*
+# EXCLUDE is relative to the project root. Patterns like */tests/* are matched against the
+# ABSOLUTE path and would hide the whole project if it lives under a folder with that name.
+EXCLUDE                = lycoris research tests test service_scripts .venv venv node_modules
+EXCLUDE_PATTERNS       = test_*.py *_test.py conftest.py
 
 EXTRACT_ALL            = YES
 EXTRACT_PRIVATE        = YES

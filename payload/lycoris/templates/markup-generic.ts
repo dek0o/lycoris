@@ -8,8 +8,7 @@
 //   RATIONALE: RRF over weighted sum: BM25 and cosine scales incomparable.
 //              ASSUMPTION: candidate pool = 4 x topK, untuned.
 //   AAG: Retriever -> fuse(sparse, dense) -> topK relevant chunks
-//   KEYWORDS: [RAG, HybridSearch, BM25, RRF, dedup, search finds nothing, empty result,
-//              duplicate hits, "поиск не находит", "дубли в выдаче"]
+//   KEYWORDS: [RAG, HybridSearch, BM25, RRF, dedup, search finds nothing, empty result, duplicate hits, "поиск не находит", "дубли в выдаче"]
 // END_MODULE_CONTRACT
 //
 // START_MODULE_MAP
