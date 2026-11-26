@@ -17,6 +17,8 @@ Why: the first tokens of context get full attention, where the model correlates 
 
 ## Steps
 
+If `G4` already exists, review only the changed decision, its affected graph/spec slices and relevant projections. Scope the reopened `G2` per `phase-scope.md`. Use steps 7–8 on the delta, not on unchanged architecture; no ensemble for a local `PD` that leaves approved architecture intact.
+
 ### 1. Frame
 
 List the given frame from `context.xml` (`Stack` → `Fixed`, `Forbidden`, `Deployment`). If there is none, ask before proposing anything.
@@ -85,7 +87,7 @@ Run `lycoris/protocols/pack.md` with goal `architecture`. The operator gives the
 
 Per `approve.md`. Required: a Mermaid diagram of modules and flows generated from the graph; the stack decision table; inter-module contracts; the ensemble summary; the growth answer; what prototypes have confirmed or refuted.
 
-The operator personally checks the key decisions and inter-module contracts. Ask for `lycoris approve G2-ARCHITECTURE`.
+The operator personally checks the key decisions and inter-module contracts. Ask whether the operator accepts the displayed `G2-ARCHITECTURE` package.
 
 ## Do not
 

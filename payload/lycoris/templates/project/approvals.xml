@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Checkpoint approvals. Protocol: lycoris/protocols/approve.md.
      STATUS: pending | proposed | approved | rejected | reopened | skipped
-     The agent sets approved ONLY after the operator's explicit "lycoris approve <ID>" in the current chat
-     (in a team: after a human merged the pull request).
+     Set approved only on explicit operator acceptance of the identified package in the current chat
+     or after a human merge when required by team policy.
      Order: G0 first; G1, G2, G3 in any order (discovery loop); G4 needs all three; then G5-PHASE-N; then G6.
      Record: <G2-ARCHITECTURE STATUS="approved" BY="name" DATE="YYYY-MM-DD" REF="commit or PR" NOTE="" />
+     After G4, reopened G1/G2/G3 carry BLOCKS="PHASE-N, PHASE-M", "none", or "all".
+     Scoped plan changes use PD-NNN in plan.xml; do not reset G4.
      Phase acceptance lines <G5-PHASE-N ... /> are added as phases appear. -->
 <Approvals>
   <G0-INTAKE STATUS="pending" />

@@ -53,7 +53,7 @@
   <Team>
     <!-- Example: <Member NAME="Alex" HARNESS="Claude Code" /> -->
     <Repo MAIN_BRANCH="main"></Repo>
-    <ApprovalPolicy>G0, G3, G5 of own phase — operator-executor alone; G1, G2, G4, G6, CR, RP — via pull request merged by a human</ApprovalPolicy>
+    <ApprovalPolicy>G0, G3, G5 of own phase — operator-executor alone; G1, G2, G4, G6, CR, PD, RP — via pull request merged by a human</ApprovalPolicy>
   </Team>
 
   <Models>

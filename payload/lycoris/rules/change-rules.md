@@ -41,7 +41,7 @@ Side effects: <what stops working, or "none">
 
 ## Approval
 
-1. The operator replies `lycoris approve RP-NNN` (or rejects, or edits the text).
+1. An unambiguous direct instruction can authorize the exact allowed change; record it in `RP-NNN` without asking again. Otherwise the operator accepts the displayed proposal, rejects it, or edits it. If the revision adds a decision not already made by the operator, ask about that decision only. Required team PR policy still applies.
 2. Layer `local`: add the rule to `lycoris/project/rules-local.md` and a line to `lycoris/project/rules-changelog.md`.
 3. Layer `core`: do not touch `lycoris/rules/`. Add a changelog line marked `to port into framework`; the operator edits the framework repository and distributes it with `update.sh`.
 4. In a team, a rule change goes as a separate pull request from `lycoris/shared-rules-…`, merged by a human.

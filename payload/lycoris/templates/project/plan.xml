@@ -2,7 +2,18 @@
 <!-- Development plan. Protocol: lycoris/protocols/plan.md.
      A phase is a product part (graph modules), not a kind of work. Size: about one hour of autonomous work.
      Phase STATUS: planned | approved | in_progress | done | accepted | reopened
-     Actions are descriptions, no code.
+     Actions are descriptions, no code. Only top-level PHASE-N entries are live.
+     PlanDeltas is optional in existing projects. Example (candidates are full phase entries):
+     <PlanDeltas>
+       <PD-001 STATUS="proposed" BLOCKS="none">
+         <Reason>add an optional display mode</Reason>
+         <Reqs>REQ-016</Reqs>
+         <Discovery></Discovery>
+         <CandidatePhases>full PHASE entries here</CandidatePhases>
+       </PD-001>
+     </PlanDeltas>
+     Delta STATUS: proposed | approved | rejected | withdrawn. BLOCKS: none | all | direct live phase IDs.
+     To revise a live phase, reuse its tag only under CandidatePhases until the delta is applied.
 
 Example:
 
@@ -21,4 +32,5 @@ Example:
   </PHASE-2>
 -->
 <DevelopmentPlan UPDATED="">
+  <PlanDeltas />
 </DevelopmentPlan>

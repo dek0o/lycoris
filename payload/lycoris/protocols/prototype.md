@@ -30,11 +30,11 @@ Why: from then on the model copies correct syntax from a working example in the 
 - A prototype is the only code allowed before `G4-PLAN`. It is never silently promoted to product code: reuse is planned as a phase.
 - A prototype is marked up like product code. An exploratory one needs at least module contracts.
 - A non-semantic UI (`<div onClick>` without labels) is not accepted: the agent cannot see such elements through the accessibility tree.
-- Everything a prototype reveals goes to the registry: new requirements via `lycoris req`, changes to approved ones as `CR-NNN`, choices as `DEC-NNN`. If it exposes an architecture error, `G2` becomes `reopened`.
+- Everything a prototype reveals goes to the registry: new requirements via `lycoris req`, changes to approved ones as `CR-NNN`, choices as `DEC-NNN`. If it exposes an error in an approved architectural decision, reopen `G2` by delta; after `G4`, record its hold scope per `lycoris/rules/phase-scope.md`.
 - A prototype lives in a `lycoris/proto-…` branch and reaches the main branch through a pull request.
 
 ## Approval package (agreed prototype)
 
-Per `approve.md`: how to run it, which scenarios to walk, what is stubbed, mismatches with requirements you noticed yourself. Ask for `lycoris approve G3-PROTOTYPE`.
+Per `approve.md`: how to run it, which scenarios to walk, what is stubbed, mismatches with requirements you noticed yourself. Ask whether the operator accepts the displayed `G3-PROTOTYPE` package.
 
 **Next protocol:** `lycoris/protocols/requirements.md` or `lycoris/protocols/architecture.md` (discovery loop); `lycoris/protocols/plan.md` once `G1`, `G2`, `G3` are all approved.

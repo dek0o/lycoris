@@ -41,12 +41,14 @@ A separate pass, ideally by a separate subagent or in a clean session:
 
 ## Final review before `G6-RELEASE`
 
+Before release review, check the `G6` entry conditions in `approve.md`; distinguish queued, nonblocking wishes from current release work.
+
 1. `lycoris sweep`.
 2. Full `lycoris verify` over all `UC` scenarios and all `must` requirements.
 3. The four passes above over the whole project.
 4. `lycoris pack audit` — the ensemble file; merge the answers.
 5. Approval package per `approve.md`: table "requirement → status → verdict", ensemble summary, known limits and debts (`deferred`), how to run the demo.
-6. Ask for `lycoris approve G6-RELEASE`.
+6. Ask whether the operator accepts the displayed `G6-RELEASE` package.
 
 ## Remark format
 

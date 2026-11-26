@@ -17,21 +17,21 @@ Why a registry: a spec is a lossy summary of requirements and has no special sta
 6. **Add invariants** to `must` requirements: verifiable statements `INV-NNN-K` that later become evidence in logs. Phrase them by meaning, without exact values of internal variables.
 7. **Refine Vision and the goal tree** in `context.xml`. Every requirement has a goal; every goal has at least one requirement. Show orphans to the operator.
 8. **Approval package** (`approve.md`): requirements by priority, use cases, open questions, contradictions and how they were resolved, what prototypes have confirmed so far.
-9. Ask for `lycoris approve G1-REQUIREMENTS`. Approved requirements get status `approved`.
+9. Ask the operator to accept the displayed `G1-REQUIREMENTS` package. Approved requirements get status `approved`.
 
 `G1` cannot be approved while open questions with `BLOCKS="G1"` exist. `G1` does not have to precede `G2` or `G3`: a prototype may show that requirements must change, which reopens `G1` by delta.
 
-## Mode 2. `lycoris req <text>` at any moment
+## Mode 2. `lycoris req <text>` or a direct request at any moment
 
 Any operator wish, remark or refinement that changes system behaviour goes to the registry first.
 
-1. Classify: new requirement, refinement, or change to an approved one.
+1. Classify: new requirement, refinement, or change to an approved one. Separate a direct instruction to implement from a wish, question or request to plan.
 2. New — create `REQ-NNN` with status `draft` and `SOURCE="chat:<date>"`.
 3. Change to an approved one — create `CR-NNN` per `lycoris/rules/change-docs.md`: what changes, why, which modules and phases are affected.
-4. Show the operator one line: ID, wording, what is affected. Ask for `lycoris approve <ID>`.
-5. Only after approval may the requirement enter the plan and the code.
+4. A direct, unambiguous instruction authorizes the exact requirement or `CR` and necessary consistency edits; record that instruction, without asking again. Before `G4`, record the authorized requirement but do not start product code. After `G4`, open `lycoris/rules/phase-scope.md` and prepare and apply the scoped `PD-NNN` if it fits that authorization and passes its checks; then run eligible work. If the operator is only exploring, leave the item as `draft`. If a real conflict, material warning or new decision appears, raise it once for the affected scope only.
+5. Only approved requirements in eligible phases enter product code. An existing requirement violated by the code goes to `lycoris fix`, not to change approval.
 
-Why this strict: a wish voiced in chat and implemented at once leaves no trace. A week later nobody can explain why the code does this.
+Why: the registry makes direct work traceable without turning clear instructions into extra approval turns.
 
 ## Do not
 
@@ -41,4 +41,4 @@ Why this strict: a wish voiced in chat and implemented at once leaves no trace. 
 - Do not invent requirements for the operator. Put your own idea as a hypothesis or a question.
 - Do not treat the registry as paperwork to finish before prototyping.
 
-**Next protocol:** `lycoris/protocols/prototype.md` or `lycoris/protocols/architecture.md` (discovery loop).
+**Next protocol:** before `G4`, prototype or architecture as needed. After `G4`, route through scoped impact and `lycoris/protocols/status.md`; do not restart discovery for a local delta.

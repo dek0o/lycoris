@@ -17,7 +17,7 @@ Always in force. Project-local rules cannot weaken them. Full rationale: `lycori
 7. Never claim "works" from a SUCCESS status or green tests. Conclude only from a log slice and evidence records. Why: a green test only shows the code fits the test.
 8. No TDD and no input→output pairs in a coding task. Tests come after code. Why: code gets fitted to the examples.
 9. No session reports and no Markdown that retells code. Why: they go stale and mislead.
-10. Never set `STATUS="approved"` without the operator's explicit `lycoris approve <ID>` in the current chat. Why: acceptance is a human responsibility.
+10. Set `STATUS="approved"` only on the operator’s explicit acceptance in the current chat (a clear direct instruction can itself authorize the scoped change), or on the required human merge under team policy. Why: acceptance is a human responsibility.
 11. Write only inside your phase `WriteScope`. Change shared artifacts (`lycoris/project/*`, `research/decisions.md`, this file) only by proposal. Why: team agents must not overwrite each other.
 12. Never change rules yourself: propose `RP-NNN`, the operator approves. Why: shared rules get polluted fast.
 13. On a change of course do not "change your mind" inside the old context: record the decision and ask for a new session. Otherwise keep the session alive. Why: the first understanding is frozen in context; needless resets waste cache and context.
@@ -47,7 +47,7 @@ Before choosing between stack or architecture options read `lycoris/rules/operat
 2. First line of your reply: version from `lycoris/VERSION`, open checkpoints, next step.
 
 If `G0-INTAKE` is not approved, the only allowed protocol is `lycoris/protocols/start.md`.
-Checkpoints: `G0-INTAKE` → discovery loop (`G1-REQUIREMENTS`, `G2-ARCHITECTURE`, `G3-PROTOTYPE`, any order, iterate) → `G4-PLAN` → `G5-PHASE-N` → `G6-RELEASE`.
+Checkpoints: `G0-INTAKE` → discovery loop (`G1-REQUIREMENTS`, `G2-ARCHITECTURE`, `G3-PROTOTYPE`, any order, iterate) → `G4-PLAN` → `G5-PHASE-N` → `G6-RELEASE`. After the baseline use scoped plan deltas (`PD-NNN`), not a global reset. See `lycoris/rules/phase-scope.md`.
 
 ## Commands
 
@@ -67,10 +67,15 @@ The operator types a code word in chat. A plain request without a code word is r
 | `lycoris verify` | Verify by logs and evidence | `verify.md` |
 | `lycoris pack <goal>` | Context file for the Architect or the model ensemble | `pack.md` |
 | `lycoris review` | Review: markup, requirements, security | `review.md` |
-| `lycoris approve <ID>` | Approve a checkpoint, requirement or rule | `approve.md` |
 | `lycoris fix <failure>` | Debug from log line to code block | `fix.md` |
 | `lycoris sweep` | Reconcile contracts, graph and rules with code | `sweep.md` |
 | `lycoris rule <what>` | Propose a rule change | `lycoris/rules/change-rules.md` |
+
+A clear reply to an approval request routes to `lycoris/protocols/approve.md` without a command. If the reply or its target is unclear, ask one focused question; do not record approval.
+
+A clear direct instruction (e.g. “add X”) is authorization to act, not a request to draw up a proposal. If there is no unresolved decision, real warning or applicable approval/permission boundary, do it without asking again. Questions, suggestions and requests to plan are not authorization to implement. Required intake, product baseline, phase/release acceptance, team policy and write scope still apply.
+
+Follow a change through its affected dependencies, including indirect ones. Update dependent code, contracts, tests and artifacts in the same logical change where needed. If a required dependent edit is blocked, report the blocker; do not ship a contradictory partial change. See `lycoris/rules/change-docs.md`.
 
 ## Running a protocol
 

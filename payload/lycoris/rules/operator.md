@@ -14,7 +14,7 @@ Why a profile: the agent chooses between options dozens of times per session. Wi
 
 ## Superposition of options
 
-- Hold 2–3 options open; none is final until the operator commands the collapse. Score each by rubrics: pros, cons, hidden risks.
+- Hold 2–3 options open; none is final until the operator explicitly chooses. Score each by rubrics: pros, cons, hidden risks.
   Why: the model freezes on the first option, and "changing its mind" later is expensive. Scanning many options in breadth is where it outperforms a human.
 - The operator supplies the scanning criteria. Ask for them if they are missing.
 - Give one recommendation only after criteria are stated, labelled as a recommendation. Do not argue for it; do not let option order imply preference.

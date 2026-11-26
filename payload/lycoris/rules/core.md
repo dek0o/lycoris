@@ -63,10 +63,12 @@ Short iterations. Checkpoints are approved by the operator.
 **Discovery loop.** After `G0`, research, prototypes, requirements and architecture run as one iterative loop in any order; `G1`, `G2`, `G3` may be approved in any order and reopened by each other's findings. All three must be approved before `G4`.
 Why: turning a spec-driven process into a waterfall is a known failure. Prototypes are cheap with AI and are the agreed project decisions; requirements and architecture are refined against them.
 
+**Direct work.** A clear operator instruction authorizes the requested change and its necessary consistency edits without a second approval. Preserve actual decision, permission and acceptance boundaries. Trace and update affected dependencies in the same logical change (`change-docs.md`).
+
 **Control mode.** An approved phase is executed in full; the agent stops with a report at the end of the phase. It stops earlier only on a requirements gap, an architectural problem or a need to write outside `WriteScope`.
 Why: the operator chose per-phase control. To bound drift, a phase is planned for about one hour of autonomous work.
 
-**Next iteration.** New features after release go through the same loop as a delta: requirement → graph delta → prototype if needed → new phase.
+**Next iteration.** Keep the approved `G4` baseline. After it, bind a local requirement and its plan change in one `PD-NNN`; keep unrelated phases runnable. Use `phase-scope.md` for holds and re-approve discovery decisions only when materially changed. Phase acceptance and release remain separate.
 
 ## When a rule gets in the way
 

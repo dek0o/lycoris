@@ -40,7 +40,7 @@ Why a consultant before the operator: black-box and environment failures are whe
 
 ## Limits
 
-- One edit — one failure. No improvements "while at it".
+- One change — one failure. Include necessary edits to affected dependencies and verify their behaviour per `change-docs.md`; no unrelated improvements "while at it".
 - A small fix on the operator's explicit request (typo, constant) may skip the failure packet, but steps 7–8 are still mandatory.
 
 ## Refactor without regret

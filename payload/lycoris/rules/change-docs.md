@@ -17,20 +17,27 @@ Why: the model trusts what is written in code. It takes a stale contract for tru
 | Operator chose an option (stack, approach, dropping an idea) | `research/decisions.md`: new `DEC-NNN` |
 | Stack or frame changed | `context.xml` + `DEC-NNN` |
 | Phase started or finished | Phase status in `plan.xml`: `in_progress`, then `done` |
-| Operator approved a checkpoint | `approvals.xml` (only on `lycoris approve`); on `G5-PHASE-N` also the phase status `accepted` in `plan.xml` |
+| Operator approved a checkpoint | `approvals.xml` (after explicit approval or required human merge); on `G5-PHASE-N` also the phase status `accepted` in `plan.xml` |
 | Bug found and fixed | Target test, `FIX-NNN` in `fixes.xml`, the symptom into module `KEYWORDS` |
 | Source added to research | Frontmatter of the file in `research/inbox/`, a card, new tags into `research/topics.md` |
 | Rule proposal approved | `rules-local.md` and `rules-changelog.md` |
 | Open question `OQ` closed | Status `closed` and the answer in the registry; consequences into `REQ` or `DEC` |
 
+## Propagate changes to dependencies
+
+1. From each changed ID, symbol, contract or path, trace upstream sources that must change and downstream users of changed behaviour. Follow references through direct and indirect dependencies until the remaining edges are unchanged or compatible. Search by ID/name and use the existing graph, contracts and plan; do not reread or rewrite unrelated areas.
+2. Update only the impacted pieces together: callers and providers, schemas/config/defaults, contracts and shared artifacts, examples, tests and log/evidence expectations, as applicable. If a plan prerequisite or required verification changes, update the dependent phase references through `phase-scope.md`; preserve historical acceptance and use a new phase for rework.
+3. Check links, assumptions and invariants across the affected boundary, not just the file initially requested. Run focused verification for both the changed behaviour and affected consumers. If a required edit is outside write scope or needs a choice, name the blocker and coordinate a scoped delta. Do not hand over a known inconsistent partial change; a staged rollout is allowed only if each intermediate state is compatible and verified.
+
+Why: a correct local edit can still break consumers or leave conflicting instructions.
+
 ## Changing what is already approved
 
 An approved artifact is never edited silently.
 
-1. A change to a requirement with status `approved` or higher is a `CR-NNN` in the registry: what changes, why, which modules are affected.
-2. Show the operator only the delta and ask for `lycoris approve CR-NNN`.
-3. After approval the old requirement gets status `changed` with a link to the new one. The ID is not reused.
-4. If the change touches architecture, the prototype or the plan, that checkpoint gets status `reopened` and is re-approved (again by delta).
+1. A change to an `approved`, `implemented` or `verified` requirement is a `CR-NNN`: what changes, why, affected modules and phases. Prepare the replacement under a new `REQ` ID.
+2. Show only the delta. A clear direct instruction can authorize the exact `CR-NNN`; otherwise ask about the displayed delta only when intent or a real decision is unresolved. After the baseline, route planned work via `lycoris/rules/phase-scope.md`. Log and scope any material change to approved discovery decisions by that rule.
+3. After approval (directly or in a plan delta), set the `CR` and its replacement `REQ` to `approved`; set the old requirement to `changed` with a link to the new one. Keep its historical code and evidence links; reverify affected behaviour in the new work. Never reuse an ID.
 
 Why: without a change record nobody can explain why the code differs from what was approved.
 

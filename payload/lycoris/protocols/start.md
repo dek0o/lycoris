@@ -25,7 +25,7 @@ If product code already exists in the repository, stop and propose `lycoris lega
 7. **Record only what is confirmed.** After each block write confirmed items into the target artifacts (the "Target" column of the checklist): `lycoris/project/context.xml`; raw requirements as `REQ-NNN` with status `draft` and `SOURCE="intake:<block>"`; scenarios as `UC-NNN`. Keep the operator's wording in `<Quote>` when the exact words matter. Unconfirmed hypotheses are not written as facts.
 8. **"I don't know" is an answer.** Create `OQ-NNN` and state which checkpoint it blocks. Never substitute your own answer.
 9. **Mandatory items.** Intake cannot close while items marked with an asterisk in the checklist are empty. The rest may go to `OQ`.
-10. **Collapse.** Show the summary in chat, in the operator's language: project in one phrase, root goal and non-goals; number of requirements and use cases; open questions and what they block; remaining contradictions; hypotheses that stayed open. Ask for `lycoris approve G0-INTAKE` — that command is the collapse.
+10. **Collapse.** Show the summary in chat, in the operator's language: project in one phrase, root goal and non-goals; number of requirements and use cases; open questions and what they block; remaining contradictions; hypotheses that stayed open. Ask whether the operator accepts the displayed `G0-INTAKE` summary. Their explicit decision closes intake.
 11. **Propose the first move of the discovery loop:** a prototype, a research topic or the requirements registry — whichever removes the most uncertainty.
 
 ## Do not

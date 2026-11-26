@@ -10,8 +10,8 @@ LYCORIS has two layers. A small set of XML documents describes the project as a 
 | Requirements registry | `lycoris/project/requirements.xml` | All primary requirements from all sources, use cases, open questions, change requests | Agent from operator words, any time | `G1` |
 | Root graph | `lycoris/project/graph.xml` | Modules, types, meaningful links, data flows, business processes. No functions | Architect agent; executors propose a delta | `G2` |
 | Spec | `lycoris/project/spec.xml` | Frame, inter-module contracts, architecture checked by projections | Architect agent | `G2` |
-| Development plan | `lycoris/project/plan.xml` | Phases: purpose, requirements, modules, owner, branch, write scope, verification | Architect agent | `G4` |
-| Approvals | `lycoris/project/approvals.xml` | Status of each checkpoint, who and when | Agent, only on `lycoris approve` | all |
+| Development plan | `lycoris/project/plan.xml` | Live phases and scoped plan deltas | Architect agent | `G4` |
+| Approvals | `lycoris/project/approvals.xml` | Status of each checkpoint, who and when | Agent, after explicit operator approval or required human merge | all |
 | Fix knowledge base | `lycoris/project/fixes.xml` | Past failures: symptoms, block, cause, target test | Agent after each fix | — |
 | Local rules | `lycoris/project/rules-local.md` | Project-specific rule refinements | Only after an approved `RP-NNN` | — |
 | Rules changelog | `lycoris/project/rules-changelog.md` | What changed in rules and why | Agent after approval | — |
@@ -48,6 +48,7 @@ Why: IDs are threaded through code, logs, tests and commits. A reused ID makes o
 | `M-NAME` | Module | `M-RETRIEVER` |
 | `DF-NAME` | Data flow | `DF-ANSWER` |
 | `BP-NAME` | Business process | `BP-ONBOARDING` |
+| `PD-NNN` | Scoped plan delta, after the initial plan | `PD-001` |
 | `PHASE-N` | Plan phase | `PHASE-2` |
 | `A-N-K` | Action inside a phase | `A-2-3` |
 | `DEC-NNN` | Journal decision | `DEC-004` |

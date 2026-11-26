@@ -1,58 +1,25 @@
 # Protocol `lycoris status` and `lycoris next`
 
-**Step 0.** No rule files needed beyond `AGENTS.md`: state is read from project artifacts.
-Start your reply with the trace line: `Protocol status · read: AGENTS.md only`.
+**Step 0.** Use `lycoris/rules/phase-scope.md` when a baseline plan exists. Start your reply with the trace line: `Protocol status · read: phase-scope` (or `AGENTS.md only` before the baseline).
 
-`lycoris status` shows where the project is. `lycoris next` shows it and performs the next step.
+`lycoris status` shows where the project is. `lycoris next` shows it and performs the next step. Why: artifacts, not session memory, carry project state.
 
-Why: project state lives in artifacts, not in session memory. Any member's agent gets the same picture.
+## Steps
 
-## Steps of `lycoris status`
+1. Read `lycoris/VERSION`, `lycoris/project/approvals.xml`, live phase statuses and dependencies and active deltas in `plan.xml`. Use ID slices for relevant questions or requirements, the project name and `Team` in `context.xml`, and the last `INSTALL`/`UPDATE` and `SWEEP` lines in the rules changelog. Read `graph.xml` only for an impact question or a requested map.
+2. Choose the next step in this order:
 
-1. Read `lycoris/VERSION`, `lycoris/project/approvals.xml`, `lycoris/project/plan.xml`, open `OQ` and `CR` in `requirements.xml`, the project name and `Team` in `context.xml`, the last `INSTALL`/`UPDATE` and `SWEEP` lines in `rules-changelog.md`. Read `graph.xml` only for the state checks below or when a map is asked for.
-2. Determine the stage:
+   | State | Next |
+   |---|---|
+   | `G0-INTAKE` not approved | `start.md` |
+   | No approved `G4` baseline; any of `G1`–`G3` unresolved | Discovery: prefer a prototype for product or technology uncertainties |
+   | No approved `G4` baseline; `G1`–`G3` approved | Plan or await explicit `G4` approval |
+   | Baseline approved; an operator-owned phase is runnable | `execute.md` for that phase; prefer resuming an eligible `in_progress` phase |
+   | No runnable phase; approval or dependency pending | Report the exact waiting phase(s), blocker IDs and whose move; do not restart discovery globally |
+   | All release phases accepted, no blocking changes or unresolved discovery, `G6` pending or stale | `review.md` for the release |
+   | No released-scope work pending and current release approved | Maintenance: `requirements.md`, `fix.md`, `sweep.md` |
 
-   | State of approvals | Stage | Next protocol |
-   |---|---|---|
-   | `G0-INTAKE` not approved | Intake | `start.md` |
-   | `G0` approved; any of `G1`, `G2`, `G3` not approved | Discovery loop | Whichever removes the most uncertainty: `prototype.md`, `research.md`, `requirements.md`, `architecture.md` |
-   | `G1`, `G2`, `G3` approved; `G4-PLAN` not | Planning | `plan.md` |
-   | Phases not in status `accepted` | Development | `execute.md` for the operator's nearest phase |
-   | All phases accepted; `G6-RELEASE` not | Final review | `review.md` |
-   | Everything approved | Maintenance / next iteration | `requirements.md`, `fix.md`, `sweep.md` |
+3. Report only useful state: version, runnable phase IDs, held phase IDs with reasons, approval IDs awaiting the operator, and the next action. Show queued drafts separately if relevant. Do not print the full plan or repeat a package. A requested map is a Mermaid diagram from the graph, not part of routine status.
+4. On `lycoris next`, perform the selected action. Stop for input only when that action requires the operator or no eligible work is available.
 
-   In the discovery loop prefer an early prototype over more paperwork when the open questions are about what the product should look like or whether a technology works.
-
-3. Print a short status, in the operator's language:
-
-```
-LYCORIS <version> · <project>
-Stage: <name>
-Approved: G0 ✔ G1 ✔ G2 — G3 ✔ G4 —
-Awaiting approval: <ID and whose move> or "nothing"
-Plan: PHASE-1 accepted · PHASE-2 in_progress (Name) · PHASE-3 approved (Name)
-Requirements: total N · verified K · implemented M · draft D
-Open questions: OQ-… (blocks G…)
-Reopened: <checkpoints with status reopened> or "none"
-Sweep due: yes / no (last — <when>)
-Next step: <what and by which protocol>
-```
-
-4. If the operator asks for a "map" or "view from above", generate a Mermaid diagram from `graph.xml` into chat.
-
-## Steps of `lycoris next`
-
-1. Run `lycoris status`.
-2. If the next step is the operator's move (awaiting approval, an open question), say so and stop.
-3. Otherwise open the protocol of the next step and run it.
-
-## State checks
-
-Report any inconsistency to the operator; do not fix it silently:
-
-- `G4` approved while one of `G1`, `G2`, `G3` is not;
-- a module in code that is missing from the graph, or the reverse;
-- a phase `in_progress` whose owner is not in `Team`;
-- `lycoris/VERSION` differs from the version in the last `INSTALL` or `UPDATE` line of `rules-changelog.md` (after a framework update start a new session so the harness reloads `AGENTS.md`).
-
-**Next protocol:** per the table in step 2.
+Report inconsistent state instead of silently fixing it. A reopened discovery checkpoint alongside approved `G4` is valid when it has an explicit scope. An older reopened record without scope, unknown dependency, overlapping eligible parallel `WriteScope`, or phase owner missing from `Team` needs resolution. If the version differs from the last `INSTALL`/`UPDATE` journal entry, report it. After an update start a new session to reload `AGENTS.md`.

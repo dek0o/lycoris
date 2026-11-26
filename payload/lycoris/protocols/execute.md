@@ -3,7 +3,7 @@
 **Step 0.** Read in full: `lycoris/rules/markup.md`, `lycoris/rules/logs-evidence.md`, `lycoris/rules/team.md`, `lycoris/rules/change-docs.md`. Why: you write code, logs, evidence and tests, commit, and update descriptions in the same change.
 Then start your reply with the trace line: `Protocol execute · read: markup, logs-evidence, team, change-docs`.
 
-Entry: `G4-PLAN` approved, the phase has status `approved`, phases in `DependsOn` are accepted. Output: marked-up phase code, tests, a phase report.
+Before writing, check eligibility per `lycoris/rules/phase-scope.md` (read it along with the live plan and approvals). With no phase ID, pick the operator's first runnable phase; with a phase ID, report its exact blocker if it cannot run. Do not route an independent phase back to discovery. Output: marked-up phase code, tests, a phase report.
 
 ## Coder role
 
@@ -17,7 +17,7 @@ A session may run several phases in a row: keep it alive while the course does n
 3. Gather phase context by hops "root graph → module → block": your modules in `graph.xml`, their requirements in the registry, inter-module contracts in `spec.xml`, neighbour modules by their contracts and grep slices, not by reading all code.
 4. Set the phase status to `in_progress`.
 
-If at any step you find a requirements gap, a contradiction with the graph, or a need to write outside `WriteScope` — stop and ask the operator. Do not guess.
+If a dependent edit is clear, authorized and in `WriteScope`, include it without asking again. If you find a requirements gap, a contradiction that needs a decision, or a required edit outside `WriteScope`, stop the affected work and propose a coordinated delta. Do not guess or hand over an inconsistent subset.
 
 ## Loop over phase modules
 
@@ -38,10 +38,10 @@ Edit existing code only as whole blocks between anchors (`markup.md`).
 
 The order matters: statuses first, so the checker sees this phase's requirements; verification last, so nothing overwrites its result.
 
-1. Update documentation by the trigger table in `change-docs.md`: `CHANGE_SUMMARY` of touched modules; every requirement implemented in this phase gets status `implemented`.
+1. Check affected dependencies and update documentation per `change-docs.md`: `CHANGE_SUMMARY` of touched modules; every requirement implemented in this phase gets status `implemented`.
 2. Run the markup self-check from `markup.md`: `python3 lycoris/tools/check.py` without arguments, and `doxygen` in the Python profile. Fix every FAIL. The checker now also fails on an `implemented` requirement that no product code references.
 3. Run `lycoris/protocols/verify.md` for the phase. It moves requirements with verdict `ok` to `verified`; do not set them back. The phase is not handed over until verification passes.
-4. Set the phase status to `done`. Commit: `PHASE-N: <what was done> (REQ-…)`.
+4. Recheck active holds against the shared plan and approvals. If clear, set the phase status to `done`. Commit: `PHASE-N: <what was done> (REQ-…)`.
 5. **Stop and show the phase report.** This is checkpoint `G5-PHASE-N`. The phase becomes `accepted` only on the operator's approval.
 
 ## Phase report
@@ -60,7 +60,7 @@ Markup check: <summary line of check.py; doxygen warnings count, or "doxygen not
 How to check by hand: <commands>
 ```
 
-Ask for `lycoris approve G5-PHASE-N`. In a team, acceptance is the pull request merged by a human.
+Ask whether the operator accepts the result of the named phase (`G5-PHASE-N`). In a team, acceptance is the pull request merged by a human.
 
 ## Do not
 
@@ -71,4 +71,4 @@ Ask for `lycoris approve G5-PHASE-N`. In a team, acceptance is the pull request 
 - Do not fetch context through RAG chunks or MCP documentation: fragments break coherence. Navigate by grep on tags, from graph to block.
 - Do not hand work to another model or subagent by retelling: the sample is marked-up code.
 
-**Next protocol:** `lycoris/protocols/verify.md` inside the phase; after acceptance — `lycoris/protocols/status.md`.
+**Next protocol:** `lycoris/protocols/verify.md` inside the phase; after handover, `lycoris/protocols/status.md` can route independent work while this phase waits for acceptance.
